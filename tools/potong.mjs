@@ -79,11 +79,16 @@ export const analyze = (slug, src, log = console.log) =>
       resolve(false);
     };
     p.on("error", (e) => fail(`Python tidak ditemukan (${e.message}). Pasang Python + faster-whisper, atau pakai Docker.`));
-    p.on("close", (code) => {
+    p.on("close", (code, signal) => {
+      if (signal === "SIGKILL") return fail("proses dihentikan sistem (kemungkinan memori Docker kurang; naikkan memori di Docker Desktop atau pakai video lebih pendek)");
       if (code !== 0) return fail(err.trim().split("\n").slice(-2).join(" ") || `kode ${code}`);
-      const pesan = recompute(slug);
-      log(`potong: ${slug} siap dicek. ${pesan}`);
-      resolve(true);
+      try {
+        const pesan = recompute(slug);
+        log(`potong: ${slug} siap dicek. ${pesan}`);
+        resolve(true);
+      } catch (e) {
+        fail(`menyusun potongan gagal: ${e.message}`);
+      }
     });
   });
 

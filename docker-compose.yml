@@ -8,6 +8,7 @@ services:
     image: remotion-sea:latest
     container_name: remotion-sea-studio
     init: true
+    restart: unless-stopped   # hidup lagi sendiri kalau Studio berhenti
     ports:
       - "3123:3123"          # ganti angka kiri kalau port 3123 sudah dipakai aplikasi lain
     volumes:

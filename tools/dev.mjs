@@ -18,7 +18,15 @@ const docs = (slug) => {
   if (JSON.parse(fs.readFileSync(path.join(root, "content", slug, "storyboard.json"), "utf8")).naskah?.length) run("brief.mjs");
 };
 
-sync({ log });
+// Error di sinkronisasi/potong tidak boleh mematikan Studio: catat saja.
+process.on("uncaughtException", (e) => log(`error (Studio tetap jalan): ${e.stack ?? e}`));
+process.on("unhandledRejection", (e) => log(`error (Studio tetap jalan): ${e?.stack ?? e}`));
+
+try {
+  sync({ log });
+} catch (e) {
+  log(`sinkronisasi awal gagal: ${e.message}`);
+}
 
 // Pantau dengan polling (andal juga di Docker Desktop Windows/Mac, tempat event file sering tidak sampai).
 const snapshot = () => {
@@ -45,6 +53,17 @@ let busy = false;
 const sizes = {};
 setInterval(async () => {
   if (busy) return;
+  busy = true;
+  try {
+    await potongTick();
+  } catch (e) {
+    log(`potong: error ${e.message}`);
+  } finally {
+    busy = false;
+  }
+}, 3000);
+
+async function potongTick() {
   for (const slug of listSlugs()) {
     let sb;
     try {
@@ -56,14 +75,20 @@ setInterval(async () => {
       const rawTr = path.join(root, "content", slug, "transcript-mentah.json");
       const src = detectRaw(slug, sb);
       if (src && fs.existsSync(rawTr) && JSON.parse(fs.readFileSync(rawTr, "utf8")).sumber === src) {
-        log(`potong: ${slug} disusun ulang. ${recompute(slug)}`);
+        try {
+          log(`potong: ${slug} disusun ulang. ${recompute(slug)}`);
+        } catch (e) {
+          const f = path.join(root, "content", slug, "storyboard.json");
+          const cur = JSON.parse(fs.readFileSync(f, "utf8"));
+          cur.potong = { ...cur.potong, status: "gagal", analisisUlang: false, pesan: `menyusun potongan gagal (${e.message}); unggah ulang rekaman` };
+          fs.writeFileSync(f, JSON.stringify(cur, null, 2) + "\n");
+          log(`potong: ${slug} gagal disusun ulang: ${e.message}`);
+        }
         docs(slug);
         return;
       }
       if (src) {
-        busy = true;
         await analyze(slug, src, log);
-        busy = false;
         docs(slug);
         return;
       }
@@ -75,13 +100,11 @@ setInterval(async () => {
       sizes[src] = size; // masih diunggah/disalin: cek lagi sebentar
       continue;
     }
-    busy = true;
     await analyze(slug, src, log);
-    busy = false;
     docs(slug);
     return;
   }
-}, 3000);
+}
 
 const studio = spawn("npx", ["remotion", "studio", ...process.argv.slice(2)], { cwd: root, stdio: "inherit" });
 studio.on("exit", (code) => process.exit(code ?? 0));
