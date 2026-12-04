@@ -2,8 +2,47 @@
   "slug": "_template",
   "title": "Contoh: 3 kesalahan bikin reel sepi",
   "template": "storyboard",
-  "video": null,
-  "duration": 19.0,
+  "video": "media/_template/edited.mp4",
+  "tempo": 150,
+  "naskah": [
+    {
+      "beat": "Hook",
+      "teks": "Tiga kesalahan yang bikin reel kamu sepi penonton.",
+      "arahan": "Langsung bicara, tanpa salam; angkat 3 jari"
+    },
+    {
+      "beat": "Isi",
+      "teks": "Nomor satu, hook kamu kepanjangan.",
+      "arahan": "Satu jari"
+    },
+    {
+      "beat": "Isi",
+      "teks": "Nomor dua, nggak ada pertanyaan yang bikin penasaran.",
+      "arahan": "Dua jari"
+    },
+    {
+      "beat": "Rehook",
+      "teks": "Dan nomor tiga paling sering kejadian: jawabannya dikasih terlalu cepat.",
+      "arahan": "Condong ke kamera"
+    },
+    {
+      "beat": "Bukti",
+      "teks": "Rata-rata penonton cuma bertahan tiga detik.",
+      "arahan": "Serius, jeda sebentar sebelum 'tiga detik'"
+    },
+    {
+      "beat": "CTA",
+      "teks": "Simpan video ini, lalu cek reel terakhirmu.",
+      "arahan": "Senyum, tunjuk ke bawah"
+    }
+  ],
+  "rekaman": {
+    "lokasi": "Ruangan terang, latar polos",
+    "framing": "HP tegak 1080×1920, 30 fps, kepala sampai dada",
+    "pakaian": "Warna polos kontras dengan latar",
+    "audio": "Mic dekat, ruangan tidak bergema",
+    "catatan": "Rekam naskah utuh; ulangi kalimat yang salah"
+  },
   "style": {
     "accent": "#fcd34d",
     "dark": "#0e0e12",
@@ -15,49 +54,47 @@
   "scenes": [
     {
       "id": "S1",
-      "start": 0,
-      "end": 3.3,
-      "layout": "title",
+      "start": "@Tiga kesalahan",
+      "layout": "face",
       "beat": "Hook",
-      "shot": "Grafis penuh",
-      "visual": "Judul besar masuk dari bawah",
-      "title": "3 kesalahan",
-      "subtitle": "yang bikin reel kamu sepi",
-      "bg": "dark"
+      "shot": "MCU tatap kamera",
+      "visual": "Wajah penuh, kata 'sepi' pop besar",
+      "emphasis": {
+        "word": "sepi",
+        "at": "@sepi"
+      }
     },
     {
       "id": "S2",
-      "start": 3.3,
-      "end": 12.5,
-      "layout": "bullets",
+      "start": "@Nomor satu",
+      "layout": "split",
       "beat": "Isi (list)",
-      "shot": "Grafis penuh, presenter VO",
-      "visual": "Item muncul satu per satu saat disebut",
+      "shot": "Layar terbagi: atas daftar, bawah wajah",
+      "visual": "Item muncul saat disebut",
       "title": "Cek reel kamu:",
       "items": [
         {
           "text": "Hook kepanjangan",
-          "at": 3.9
+          "at": "@hook kamu"
         },
         {
           "text": "Tanpa pertanyaan",
-          "at": 6.5,
+          "at": "@nggak ada",
           "color": "#60a5fa"
         },
         {
           "text": "Jawaban terlalu cepat",
-          "at": 9.7,
+          "at": "@jawabannya",
           "color": "#fb923c"
         }
       ]
     },
     {
       "id": "S3",
-      "start": 12.5,
-      "end": 15.5,
+      "start": "@Rata-rata",
       "layout": "stat",
       "beat": "Bukti",
-      "shot": "Angka besar",
+      "shot": "Angka besar (VO)",
       "visual": "Angka menghitung naik",
       "value": 3,
       "valueSuffix": " dtk",
@@ -66,8 +103,7 @@
     },
     {
       "id": "S4",
-      "start": 15.5,
-      "end": 19.0,
+      "start": "@Simpan",
       "layout": "cta",
       "beat": "CTA",
       "shot": "Thumbnail presenter + tombol",
@@ -78,19 +114,19 @@
   ],
   "post": {
     "pillar": "Edukasi konten",
-    "format": "Reel 9:16, 19 dtk",
+    "format": "Reel 9:16",
     "platforms": [
       "instagram",
       "tiktok"
     ],
     "hook": "Tiga kesalahan yang bikin reel kamu sepi penonton.",
-    "caption": "Cek reel terakhirmu: ada yang kena nomor berapa?",
+    "caption": "Cek reel terakhirmu: kena nomor berapa?",
     "hashtags": [
       "#tipskonten",
       "#reelsindonesia"
     ],
     "cta": "Simpan",
     "cover": "Frame 1 dtk",
-    "status": "ide"
+    "status": "konsep"
   }
 }

@@ -2,12 +2,14 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
 import { z } from "zod";
 import { H, W, back, clamp, eio, eo, lerp, prog, toCaptionWords } from "../../engine/lib";
-import { Caption, Flash, GridBg, MediaVideo, Thumb, full } from "../../engine/parts";
+import { Caption, ConceptBadge, ConceptContext, Flash, GridBg, MediaVideo, Thumb, full } from "../../engine/parts";
+import { conceptSchema } from "../../engine/conceptSchema";
 import { Scene, storyboardSchema } from "./schema";
 
 export const storyboardReelSchema = z.object({
   storyboard: storyboardSchema,
   words: z.array(z.object({ w: z.string(), start: z.number(), end: z.number() })),
+  concept: conceptSchema,
 });
 export type StoryboardReelProps = z.infer<typeof storyboardReelSchema>;
 type Style = StoryboardReelProps["storyboard"]["style"];
@@ -151,7 +153,7 @@ const SceneView: React.FC<{ t: number; sc: Scene; sb: StoryboardReelProps["story
 /** Posisi teks per kata bawaan untuk tiap layout. */
 const defaultCaptionY: Record<Scene["layout"], number> = { face: 1450, broll: 1450, split: 960, title: 1560, bullets: 1640, stat: 1560, cta: 1640 };
 
-export const StoryboardReel: React.FC<StoryboardReelProps> = ({ storyboard: sb, words }) => {
+export const StoryboardReel: React.FC<StoryboardReelProps> = ({ storyboard: sb, words, concept }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = frame / fps;
@@ -160,6 +162,7 @@ export const StoryboardReel: React.FC<StoryboardReelProps> = ({ storyboard: sb, 
   const faceVisible = sc && (sc.layout === "face" || sc.layout === "split");
   const split = sc?.layout === "split";
   return (
+    <ConceptContext.Provider value={concept}>
     <AbsoluteFill style={{ backgroundColor: "#000" }}>
       {/* Footage selalu terpasang (sumber audio); hanya terlihat di layout face/split. */}
       {sb.video ? (
@@ -170,6 +173,8 @@ export const StoryboardReel: React.FC<StoryboardReelProps> = ({ storyboard: sb, 
       {sc ? <SceneView t={t} sc={sc} sb={sb} /> : null}
       {sc && sc.caption !== false ? <Caption t={t} words={cw} y={sc.captionY ?? defaultCaptionY[sc.layout]} dark /> : null}
       {sb.style.flash ? <Flash t={t} cuts={sb.scenes.slice(1).map((s) => s.start)} /> : null}
+      <ConceptBadge />
     </AbsoluteFill>
+    </ConceptContext.Provider>
   );
 };

@@ -4,6 +4,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
+import { prepare } from "../src/engine/concept.ts";
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const [slug, ...flags] = process.argv.slice(2);
@@ -12,7 +13,10 @@ if (!slug) {
   process.exit(1);
 }
 execFileSync("node", [path.join(root, "tools/sync-content.mjs")], { stdio: "inherit" });
-const sb = JSON.parse(fs.readFileSync(path.join(root, "content", slug, "storyboard.json"), "utf8"));
+const trPath = path.join(root, "content", slug, "transcript.json");
+const prep = prepare(JSON.parse(fs.readFileSync(path.join(root, "content", slug, "storyboard.json"), "utf8")), fs.existsSync(trPath) ? JSON.parse(fs.readFileSync(trPath, "utf8")) : null);
+const sb = prep.storyboard;
+console.log(`mode: ${prep.mode}${prep.mode === "konsep" ? " (animatik tanpa suara; footage belum ada)" : ""}`);
 const id = slug.replace(/^_+/, "").replace(/[^a-zA-Z0-9-]/g, "-");
 const rem = (args) => execFileSync("npx", ["remotion", ...args], { stdio: "inherit", cwd: root });
 
@@ -32,5 +36,5 @@ if (flags.includes("--keys")) {
     console.log("frame kunci", out);
   }
 } else {
-  rem(["render", id, path.join("out", `${slug}.mp4`), "--codec=h264", "--crf=18", "--audio-codec=aac"]);
+  rem(["render", id, path.join("out", `${slug}${prep.mode === "konsep" ? "-animatik" : ""}.mp4`), "--codec=h264", "--crf=18", "--audio-codec=aac"]);
 }

@@ -12,7 +12,7 @@ const mulai = arg("--mulai") ?? cfg.mulai;
 const minggu = Number(arg("--minggu") ?? cfg.minggu);
 
 const HARI = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
-const PRIORITAS = { "siap-posting": 0, "siap-render": 1, produksi: 2, ide: 3 };
+const PRIORITAS = { "siap-posting": 0, "siap-render": 1, produksi: 2, "siap-rekam": 3, konsep: 4, ide: 5 };
 
 // --- konten yang tersedia
 const contents = fs

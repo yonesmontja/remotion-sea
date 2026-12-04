@@ -3,57 +3,201 @@
   "title": "Grafik retensi: cara bikin penonton bertahan sampai habis",
   "template": "retensi",
   "video": "media/retensi-video/edited.mp4",
-  "duration": 28.4333,
-  "style": { "accent": "#fcd34d", "dark": "#0e0e12", "grid": "#f4f3ef", "text": "#ffffff", "flash": true, "faceTop": 420 },
+  "tempo": 112,
+  "naskah": [
+    {
+      "beat": "Hook",
+      "teks": "Kalau grafik retensi videomu kayak gini, ini cara paling gampang bikin jadi kayak gini.",
+      "arahan": "Tunjuk ke atas (ke kartu grafik) saat 'kayak gini' pertama; energi tinggi"
+    },
+    {
+      "beat": "Penekanan",
+      "teks": "Selama ini kamu mungkin salah paham.",
+      "arahan": "Pelan, tatap kamera, tekan kata 'salah'"
+    },
+    {
+      "beat": "Masalah",
+      "teks": "Awalnya aman, kamu bikin orang penasaran, tapi begitu dijawab, mereka langsung pergi.",
+      "arahan": "Gestur tangan 'jatuh' saat 'langsung pergi'"
+    },
+    {
+      "beat": "Solusi",
+      "teks": "Mulai dari hook, lempar pertanyaan, tunda jawabannya, lalu rehook dengan pertanyaan kedua.",
+      "arahan": "Hitung dengan jari tiap langkah"
+    },
+    {
+      "beat": "Payoff",
+      "teks": "Baru di akhir, bongkar payoff-nya. Penonton bertahan sampai habis.",
+      "arahan": "Senyum, tutup dengan anggukan"
+    }
+  ],
+  "rekaman": {
+    "lokasi": "Dalam ruangan, dinding hijau",
+    "framing": "HP tegak 1080×1920, 30 fps, wajah di tengah (mata ±1/3 atas), kepala sampai dada",
+    "pakaian": "Kaus kuning polos",
+    "audio": "Mic dekat / ruangan tidak bergema",
+    "catatan": "Rekam naskah utuh sekali jalan; ulangi kalimat yang salah, editor memakai take terakhir"
+  },
+  "style": {
+    "accent": "#fcd34d",
+    "dark": "#0e0e12",
+    "grid": "#f4f3ef",
+    "text": "#ffffff",
+    "flash": true,
+    "faceTop": 420
+  },
   "scenes": [
     {
-      "id": "S1", "start": 0, "end": 10.35, "layout": "face", "beat": "Hook + penekanan",
+      "id": "S1",
+      "start": "@Kalau",
+      "layout": "face",
+      "beat": "Hook + penekanan",
       "shot": "MCU, tatap kamera, latar dinding hijau",
       "visual": "Kartu grafik gelap (skala 0,72) turun dari atas. Kurva pink anjlok, 👁 67. Di 'ini cara…' angka naik ke 2,1 jt dan kurva melandai. Kartu keluar 7,0 dtk. Kata 'salah' (serif miring) pop 9,15 dtk.",
       "notes": "Tunjuk ke atas saat 'kayak gini' pertama."
     },
     {
-      "id": "S2", "start": 10.35, "end": 16.15, "layout": "title", "beat": "Masalah",
+      "id": "S2",
+      "start": "@Awalnya-0.12",
+      "layout": "title",
+      "beat": "Masalah",
       "shot": "Grafik layar penuh, thumbnail presenter di atas",
       "visual": "Garis pink tergambar dengan titik hijau, zona merah muncul 13,1 dtk, garis anjlok 13,4–14,6 dtk ('begitu dijawab'), titik jadi merah. Mengecil jadi kartu 'Berapa lama orang nonton reel-mu' di atas grid terang."
     },
     {
-      "id": "S3", "start": 16.15, "end": 22.25, "layout": "split", "beat": "Solusi",
+      "id": "S3",
+      "start": "@Mulai-0.1",
+      "layout": "split",
+      "beat": "Solusi",
       "shot": "Layar terbagi: atas grafis, bawah wajah (crop dari y=420)",
       "visual": "Bar timeline: Hook kuning 16,55 · Jawaban hijau 16,9 · Pertanyaan #1 biru 17,9 · Rehook oranye 20,0 (panah ↓) · Pertanyaan #2 ungu 20,7. Playhead putih bergerak."
     },
     {
-      "id": "S4", "start": 22.25, "end": 28.4333, "layout": "title", "beat": "Payoff",
+      "id": "S4",
+      "start": "@Baru-0.12",
+      "layout": "title",
+      "beat": "Payoff",
       "shot": "Grafik landai layar penuh",
       "visual": "Label kuning '• Payoff' pop 23,9 dtk ('payoff-nya'). Mengecil jadi kartu di atas grid 26,0 dtk."
     }
   ],
   "retensi": {
-    "scenes": { "problem": 10.35, "solution": 16.15, "payoff": 22.25 },
-    "beats": { "morphAt": 2.9, "hookCardOut": 7.0, "emphasisAt": 9.15, "curiosityEnd": 13.1, "cliffAt": 13.4, "problemZoomOut": 15.0, "payoffTagAt": 23.9, "payoffZoomOut": 26.0 },
-    "hook": { "viewsFrom": 67, "viewsTo": 2100000, "emphasisWord": "salah" },
-    "colors": { "curve": "#ff2bd6", "good": "#22c55e", "bad": "#ef4444", "panel": "#0e0e12", "grid": "#f4f3ef", "tag": "#fcd34d" },
+    "scenes": {
+      "problem": "@Awalnya-0.12",
+      "solution": "@Mulai-0.1",
+      "payoff": "@Baru-0.12"
+    },
+    "beats": {
+      "morphAt": "@ini cara",
+      "hookCardOut": "@Selama-0.55",
+      "emphasisAt": "@salah-0.06",
+      "curiosityEnd": "@tapi-0.03",
+      "cliffAt": "@begitu",
+      "problemZoomOut": "@pergi-0.13",
+      "payoffTagAt": "@payoff-nya-0.03",
+      "payoffZoomOut": "@bertahan-0.05"
+    },
+    "hook": {
+      "viewsFrom": 67,
+      "viewsTo": 2100000,
+      "emphasisWord": "salah"
+    },
+    "colors": {
+      "curve": "#ff2bd6",
+      "good": "#22c55e",
+      "bad": "#ef4444",
+      "panel": "#0e0e12",
+      "grid": "#f4f3ef",
+      "tag": "#fcd34d"
+    },
     "segments": [
-      { "label": "Hook", "color": "#fcd34d", "from": 0, "to": 0.15, "at": 16.55 },
-      { "label": "Pertanyaan\\n#1", "color": "#60a5fa", "from": 0.15, "to": 0.4, "at": 17.9 },
-      { "label": "Rehook", "color": "#fb923c", "from": 0.4, "to": 0.57, "at": 20.0 },
-      { "label": "Pertanyaan\\n#2", "color": "#a78bfa", "from": 0.57, "to": 0.82, "at": 20.7 },
-      { "label": "Jawaban", "color": "#4ade80", "from": 0.82, "to": 1, "at": 16.9 }
+      {
+        "label": "Hook",
+        "color": "#fcd34d",
+        "from": 0,
+        "to": 0.15,
+        "at": "@hook-0.08"
+      },
+      {
+        "label": "Pertanyaan\\n#1",
+        "color": "#60a5fa",
+        "from": 0.15,
+        "to": 0.4,
+        "at": "@pertanyaan-0.09"
+      },
+      {
+        "label": "Rehook",
+        "color": "#fb923c",
+        "from": 0.4,
+        "to": 0.57,
+        "at": "@rehook-0.09"
+      },
+      {
+        "label": "Pertanyaan\\n#2",
+        "color": "#a78bfa",
+        "from": 0.57,
+        "to": 0.82,
+        "at": "@pertanyaan#2-0.05"
+      },
+      {
+        "label": "Jawaban",
+        "color": "#4ade80",
+        "from": 0.82,
+        "to": 1,
+        "at": "@hook+0.27"
+      }
     ],
-    "rehookArrowAt": 19.85,
-    "playhead": [[17.2, 0.15], [18.9, 0.4], [20.4, 0.57], [21.4, 0.82]],
+    "rehookArrowAt": "@rehook-0.24",
+    "playhead": [
+      [
+        "@lempar-0.33",
+        0.15
+      ],
+      [
+        "@tunda",
+        0.4
+      ],
+      [
+        "@dengan-0.09",
+        0.57
+      ],
+      [
+        "@kedua-0.15",
+        0.82
+      ]
+    ],
     "cardTitle": "Berapa lama orang nonton reel-mu",
     "payoffLabel": "• Payoff",
-    "captionY": { "hook": 1450, "graph": 700, "card": 1560, "split": 960 },
+    "captionY": {
+      "hook": 1450,
+      "graph": 700,
+      "card": 1560,
+      "split": 960
+    },
     "flash": true
+  },
+  "replace": {
+    "payoffnya": "payoff-nya",
+    "tetapi": "tapi"
   },
   "post": {
     "pillar": "Edukasi konten",
     "format": "Reel 9:16, 28 dtk",
-    "platforms": ["instagram", "tiktok", "youtube-shorts", "facebook"],
+    "platforms": [
+      "instagram",
+      "tiktok",
+      "youtube-shorts",
+      "facebook"
+    ],
     "hook": "Kalau grafik retensi videomu kayak gini…",
     "caption": "Penonton kabur di tengah video? Biasanya bukan karena videonya jelek, tapi karena jawabannya kamu kasih terlalu cepat.\n\nPola yang bikin orang bertahan:\n1. Hook\n2. Lempar pertanyaan\n3. Tunda jawabannya\n4. Rehook dengan pertanyaan kedua\n5. Baru bongkar payoff di akhir\n\nSimpan buat video berikutnya 📌",
-    "hashtags": ["#tipskonten", "#contentcreator", "#reelsindonesia", "#retensivideo", "#belajarkonten"],
+    "hashtags": [
+      "#tipskonten",
+      "#contentcreator",
+      "#reelsindonesia",
+      "#retensivideo",
+      "#belajarkonten"
+    ],
     "cta": "Simpan & ikuti untuk tips konten berikutnya",
     "cover": "Frame 4,6 dtk (angka 2,1 jt)",
     "status": "siap-posting"

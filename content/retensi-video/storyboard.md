@@ -1,5 +1,7 @@
 # Storyboard: Grafik retensi: cara bikin penonton bertahan sampai habis
 
+> **Mode FINAL.** Waktu mengikuti transkrip rekaman asli.
+
 | | |
 |---|---|
 | Slug | `retensi-video` |
@@ -7,6 +9,7 @@
 | Durasi | 28.4 dtk · 4 adegan |
 | Format | 1080×1920, 30 fps |
 | Footage | `public/media/retensi-video/edited.mp4` |
+| Mode | final |
 | Tempo bicara | 112 kata/menit (di bawah 140–160 yang ideal untuk reel) |
 
 ## Shot list
@@ -46,8 +49,20 @@
 ## Checklist produksi
 
 - [ ] Naskah final (hook ≤ 3 dtk, ada pertanyaan + rehook, payoff di akhir)
+- [ ] Animatik konsep disetujui (`npm run dev` / `npm run render -- retensi-video`)
+- [ ] Brief rekaman: `npm run brief -- retensi-video`
 - [ ] Rekam & rapikan (potong jeda, audio -14 LUFS)
 - [ ] Transkripsi: `python tools/transcribe.py retensi-video`
 - [ ] Cek frame kunci: `npm run render -- retensi-video --keys`
 - [ ] Render final: `npm run render -- retensi-video`
 - [ ] Masukkan ke kalender: `npm run calendar`
+
+## Naskah
+
+| # | Fungsi | Kalimat | Arahan | Waktu |
+|---|---|---|---|---|
+| 1 | Hook | Kalau grafik retensi videomu kayak gini, ini cara paling gampang bikin jadi kayak gini. | Tunjuk ke atas (ke kartu grafik) saat 'kayak gini' pertama; energi tinggi | 0:00.0–0:07.0 |
+| 2 | Penekanan | Selama ini kamu mungkin salah paham. | Pelan, tatap kamera, tekan kata 'salah' | 0:07.6–0:10.0 |
+| 3 | Masalah | Awalnya aman, kamu bikin orang penasaran, tapi begitu dijawab, mereka langsung pergi. | Gestur tangan 'jatuh' saat 'langsung pergi' | 0:10.5–0:15.6 |
+| 4 | Solusi | Mulai dari hook, lempar pertanyaan, tunda jawabannya, lalu rehook dengan pertanyaan kedua. | Hitung dengan jari tiap langkah | 0:16.3–0:21.9 |
+| 5 | Payoff | Baru di akhir, bongkar payoff-nya. Penonton bertahan sampai habis. | Senyum, tutup dengan anggukan | 0:22.4–0:27.9 |

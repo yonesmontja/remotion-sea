@@ -21,7 +21,7 @@ for (const s of slugs) {
 out += "\nexport const CONTENT = [\n";
 for (const s of slugs) {
   const hasTr = fs.existsSync(path.join(contentDir, s, "transcript.json"));
-  out += `  { slug: ${JSON.stringify(s)}, storyboard: ${ident(s)}_sb, transcript: ${hasTr ? ident(s) + "_tr" : "{ duration: 0, words: [] }"} },\n`;
+  out += `  { slug: ${JSON.stringify(s)}, storyboard: ${ident(s)}_sb, transcript: ${hasTr ? ident(s) + "_tr" : "null"} },\n`;
 }
 out += "];\n";
 fs.writeFileSync(path.join(root, "src", "content.generated.ts"), out);

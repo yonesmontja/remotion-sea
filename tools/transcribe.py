@@ -42,3 +42,4 @@ out = {"source": f"faster-whisper {a.model} ({info.language})", "duration": roun
 json.dump(out, open(os.path.join(cdir, "transcript.json"), "w", encoding="utf8"), ensure_ascii=False, indent=1)
 print(f"{len(words)} kata, {info.duration:.2f} dtk -> content/{a.slug}/transcript.json")
 print(" · ".join(f"{w['w']} {w['start']}" for w in words))
+print(f"\nMode FINAL aktif. Cek jangkar yang mungkin hilang: npm run storyboard -- {a.slug}")

@@ -20,18 +20,16 @@ const sb = JSON.parse(fs.readFileSync(path.join(root, "content/_template/storybo
 sb.slug = slug;
 sb.title = title ?? slug;
 sb.video = `media/${slug}/edited.mp4`;
-sb.post.status = "ide";
+sb.post.status = "konsep";
 fs.writeFileSync(path.join(dir, "storyboard.json"), JSON.stringify(sb, null, 2) + "\n");
-fs.copyFileSync(path.join(root, "content/_template/transcript.json"), path.join(dir, "transcript.json"));
-fs.writeFileSync(
-  path.join(dir, "naskah.md"),
-  `# ${sb.title}\n\nTulis naskah di sini, satu kalimat per baris. Tandai fungsi tiap bagian:\n\n1. **Hook:** \n2. **Pertanyaan:** \n3. **Rehook:** \n4. **Payoff:** \n5. **CTA:** \n`,
-);
 fs.mkdirSync(path.join(root, "public/media", slug), { recursive: true });
 execFileSync("node", [path.join(root, "tools/sync-content.mjs")], { stdio: "inherit" });
 console.log(`\nKonten baru: content/${slug}/
-Langkah berikut:
-  1. Tulis naskah di content/${slug}/naskah.md, lalu rekam.
-  2. Taruh hasil edit di public/media/${slug}/edited.mp4
-  3. python tools/transcribe.py ${slug}
-  4. Atur adegan di content/${slug}/storyboard.json, lihat di: npm run dev`);
+Tahap KONSEP (belum perlu rekam):
+  1. Tulis "naskah" dan susun "scenes" di content/${slug}/storyboard.json (jangkar "@kata")
+  2. Lihat animatiknya: npm run dev   (ubah-ubah sampai pas)
+  3. Setelah disetujui: npm run brief -- ${slug}   → permintaan footage + teleprompter
+Tahap PRODUKSI:
+  4. Rekam, rapikan, taruh di public/media/${slug}/edited.mp4
+  5. python tools/transcribe.py ${slug}   → animasi otomatis menyesuaikan suara asli
+  6. npm run render -- ${slug}`);

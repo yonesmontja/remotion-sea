@@ -105,20 +105,46 @@ Browser terbuka di `http://localhost:3000`. Di sana Anda bisa:
 
 Perubahan props di panel kanan bersifat sementara. Supaya permanen, salin nilainya ke `storyboard.json`.
 
-## 3. Alur produksi satu konten
+## 3. Alur produksi satu konten: konsep dulu, footage belakangan
 
-| Langkah | Perintah | Hasil |
-|---|---|---|
-| 1. Buat konten baru | `npm run new -- tips-hook "3 hook yang bikin orang berhenti scroll"` | `content/tips-hook/` (storyboard, naskah, transkrip contoh) |
-| 2. Tulis naskah | edit `content/tips-hook/naskah.md` | naskah Hook → Pertanyaan → Rehook → Payoff → CTA |
-| 3. Rekam & rapikan | rekam di HP, potong jeda (mis. skill `video-editing-skill`) | `public/media/tips-hook/edited.mp4` |
-| 4. Transkripsi kata per kata | `python tools/transcribe.py tips-hook` | `content/tips-hook/transcript.json` |
-| 5. Susun adegan | edit `storyboard.json`, cek di `npm run dev` | adegan, layout, teks di layar |
-| 6. Dokumen storyboard | `npm run storyboard -- tips-hook` | `content/tips-hook/storyboard.md` (shot list + VO + rencana posting) |
-| 7. Cek frame kunci | `npm run render -- tips-hook --keys` | `out/tips-hook/kunci-*.png` |
-| 8. Render final | `npm run render -- tips-hook` | `out/tips-hook.mp4` (1080×1920, 30 fps, audio) |
-| 9. Jadwalkan | `npm run calendar` | `plan/kalender-<tgl>.md/.csv/.ics` |
-| 10. Posting manual & ukur | isi `research/data/posts.csv`, `npm run research` | laporan gap & ide konten berikutnya |
+```
+KONSEP (tanpa kamera)                         PRODUKSI (setelah konsep disetujui)
+naskah + adegan → animatik → ubah-ubah   →    brief rekaman → rekam → transkripsi → render final
+```
+
+| Tahap | Langkah | Perintah | Hasil |
+|---|---|---|---|
+| Konsep | 1. Buat konten | `npm run new -- tips-hook "3 hook yang bikin orang berhenti scroll"` | `content/tips-hook/storyboard.json` berstatus `konsep` |
+| Konsep | 2. Tulis naskah & susun adegan | edit `naskah` dan `scenes` di `storyboard.json` | waktu diperkirakan otomatis dari naskah dan `tempo` |
+| Konsep | 3. Lihat & ubah-ubah animatik | `npm run dev` | animatik: grafis + teks per kata + siluet presenter berisi kalimat naskah dan arahan |
+| Konsep | 4. Dokumen storyboard | `npm run storyboard -- tips-hook` | `storyboard.md` (shot list, naskah, VO, rencana posting) |
+| Konsep | 5. (opsional) Render animatik | `npm run render -- tips-hook` | `out/tips-hook-animatik.mp4` untuk dikirim ke tim/klien |
+| Produksi | 6. **Permintaan footage** | `npm run brief -- tips-hook` | `brief-rekaman.md` (daftar take, arahan, wajah tampil/suara saja, durasi, checklist teknis) + `teleprompter.txt` |
+| Produksi | 7. Rekam & rapikan | rekam di HP, potong jeda | `public/media/tips-hook/edited.mp4` |
+| Produksi | 8. Transkripsi kata per kata | `python tools/transcribe.py tips-hook` | `transcript.json` → **mode FINAL**: animasi menempel ke suara asli |
+| Produksi | 9. Cek jangkar & frame kunci | `npm run storyboard -- tips-hook` lalu `npm run render -- tips-hook --keys` | peringatan kalau ada kata jangkar yang tidak terucap |
+| Produksi | 10. Render final | `npm run render -- tips-hook` | `out/tips-hook.mp4` (1080×1920, 30 fps, audio) |
+| Distribusi | 11. Jadwalkan | `npm run calendar` | `plan/kalender-<tgl>.md/.csv/.ics` |
+| Ukur | 12. Ukur & riset | isi `research/data/posts.csv`, `npm run research` | laporan gap & ide konten berikutnya |
+
+### Jangkar kata: satu storyboard untuk konsep dan final
+
+Waktu animasi **tidak** ditulis dalam detik, melainkan ditempelkan ke kata di naskah:
+
+| Jangkar | Artinya |
+|---|---|
+| `"@Awalnya"` | saat kata "Awalnya" mulai diucapkan |
+| `"@begitu dijawab"` | saat frasa itu mulai |
+| `"@kayak gini#2"` | kemunculan kedua frasa itu |
+| `"@pergi>"` | saat kata "pergi" selesai diucapkan |
+| `"@Awalnya-0.12"` / `"@hook+0.3"` | digeser beberapa detik |
+
+- **Mode KONSEP** (belum ada `transcript.json`): waktu kata diperkirakan dari naskah dan `tempo` (kata/menit). Footage diganti animatik, dan lencana KONSEP tampil di layar. Ubah `tempo` untuk melihat versi lebih cepat atau lambat.
+- **Mode FINAL** (sesudah `transcribe.py`): jangkar yang sama otomatis pindah ke waktu ucapan asli. Storyboard tidak perlu ditulis ulang.
+- Angka detik biasa tetap boleh dipakai (mis. `"at": 4.2`), tapi tidak ikut bergeser saat rekaman masuk.
+- `end` adegan boleh dikosongkan: adegan berakhir saat adegan berikutnya mulai.
+
+Status konten (`post.status`): `konsep` → `siap-rekam` → `produksi` → `siap-render` → `siap-posting` → `terposting`.
 
 ### Template
 
@@ -135,17 +161,22 @@ Teks per kata otomatis diambil dari `transcript.json`: satu kata sekaligus, Inte
 {
   "slug": "tips-hook",
   "template": "storyboard",
-  "video": "media/tips-hook/edited.mp4",   // talking-head + sumber audio
+  "video": "media/tips-hook/edited.mp4",   // talking-head + sumber audio (belum perlu ada saat konsep)
+  "tempo": 150,                             // kata/menit untuk estimasi konsep
+  "naskah": [
+    { "beat": "Hook", "teks": "Kalimat persis yang akan diucapkan.", "arahan": "gestur/ekspresi" }
+  ],
+  "rekaman": { "lokasi": "…", "framing": "…", "pakaian": "…", "audio": "…", "catatan": "…" },
   "style": { "accent": "#fcd34d", "dark": "#0e0e12", "grid": "#f4f3ef", "text": "#ffffff", "flash": true, "faceTop": 420 },
   "replace": { "payoffnya": "payoff-nya" }, // koreksi ejaan saat transkripsi
   "scenes": [
-    { "id": "S1", "start": 0, "end": 3.2, "layout": "face", "beat": "Hook",
-      "shot": "MCU tatap kamera", "visual": "kata 'salah' pop", "emphasis": { "word": "salah", "at": 2.4 } },
-    { "id": "S2", "start": 3.2, "end": 9, "layout": "split", "title": "Coba ini:",
-      "items": [{ "text": "Lempar pertanyaan", "at": 4.1 }, { "text": "Tunda jawaban", "at": 6.0, "color": "#60a5fa" }] }
+    { "id": "S1", "start": "@Kalau", "layout": "face", "beat": "Hook",
+      "shot": "MCU tatap kamera", "visual": "kata 'salah' pop", "emphasis": { "word": "salah", "at": "@salah" } },
+    { "id": "S2", "start": "@Mulai", "layout": "split", "title": "Coba ini:",
+      "items": [{ "text": "Lempar pertanyaan", "at": "@lempar" }, { "text": "Tunda jawaban", "at": "@tunda", "color": "#60a5fa" }] }
   ],
   "post": {
-    "status": "ide | produksi | siap-render | siap-posting | terposting",
+    "status": "konsep | siap-rekam | produksi | siap-render | siap-posting | terposting",
     "pillar": "Edukasi konten", "platforms": ["instagram", "tiktok"],
     "hook": "…", "caption": "…", "hashtags": ["#…"], "cta": "…", "cover": "…",
     "schedule": { "date": "2026-12-14", "time": "19:00" }   // opsional: kunci tanggal
@@ -205,12 +236,13 @@ Contoh format laporan (data fiktif): [`research/contoh-laporan.md`](research/con
 ## Struktur repo
 
 ```
-content/<slug>/          storyboard.json, transcript.json, naskah.md, storyboard.md
+content/<slug>/          storyboard.json, storyboard.md, brief-rekaman.md, teleprompter.txt, transcript.json (setelah rekam)
 content/_template/       titik awal konten baru (composition "template")
 src/engine/              komponen animasi bersama (grafik, grid, teks per kata, thumbnail)
 src/templates/retensi/   template reel retensi
 src/templates/storyboard/ mesin storyboard generik + skema zod
-tools/                   new, transcribe, storyboard, render, calendar, research
+tools/                   new, brief, transcribe, storyboard, render, calendar, research
+src/engine/concept.ts    estimasi waktu dari naskah + jangkar "@kata"
 plan/                    konfigurasi & hasil kalender
 research/                konfigurasi, data, laporan riset
 public/media/            footage lokal (tidak di-commit)

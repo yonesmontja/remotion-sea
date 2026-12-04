@@ -40,6 +40,8 @@ export const sceneSchema = z.object({
 
 export const storyboardSchema = z.object({
   slug: z.string(),
+  naskah: z.array(z.object({ beat: z.string().optional(), teks: z.string(), arahan: z.string().optional() })).optional(),
+  tempo: z.number().optional().describe("Kata per menit untuk estimasi konsep"),
   title: z.string(),
   template: z.enum(["storyboard", "retensi"]),
   video: z.string().nullable().describe("Footage talking-head di public/ (sumber audio)"),

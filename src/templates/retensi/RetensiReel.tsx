@@ -3,7 +3,8 @@ import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
 import { z } from "zod";
 import { zColor } from "@remotion/zod-types";
 import { H, W, back, clamp, eio, eo, lerp, prog, toCaptionWords } from "../../engine/lib";
-import { Caption, Chart, Curve, Eye, Flash, GridBg, MediaVideo, Svg, Tag, Thumb, chartEnd, full } from "../../engine/parts";
+import { Caption, Chart, ConceptBadge, ConceptContext, Curve, Eye, Flash, GridBg, MediaVideo, Svg, Tag, Thumb, chartEnd, full } from "../../engine/parts";
+import { conceptSchema } from "../../engine/conceptSchema";
 
 /**
  * Template "Retensi": talking-head + motion graphic grafik retensi.
@@ -56,6 +57,7 @@ export const retensiSchema = z.object({
   payoffLabel: z.string(),
   captionY: z.object({ hook: z.number(), graph: z.number(), card: z.number(), split: z.number() }),
   flash: z.boolean(),
+  concept: conceptSchema,
 });
 
 export type RetensiProps = z.infer<typeof retensiSchema>;
@@ -292,6 +294,7 @@ export const RetensiReel: React.FC<RetensiProps> = (p) => {
   const split = t >= scenes.solution && t < scenes.payoff;
   const sp: SceneProps = { t, p, cw };
   return (
+    <ConceptContext.Provider value={p.concept}>
     <AbsoluteFill style={{ backgroundColor: "#000" }}>
       {/* Footage = lapisan dasar + sumber audio. Di adegan Solusi: potong 1080×960 dari y=420 ke setengah bawah. */}
       <div style={{ ...full, overflow: "hidden", clipPath: split ? "inset(960px 0 0 0)" : undefined }}>
@@ -299,6 +302,8 @@ export const RetensiReel: React.FC<RetensiProps> = (p) => {
       </div>
       {t < scenes.problem ? <HookScene {...sp} /> : t < scenes.solution ? <ProblemScene {...sp} /> : t < scenes.payoff ? <SolutionScene {...sp} /> : <PayoffScene {...sp} />}
       {p.flash ? <Flash t={t} cuts={[scenes.problem, scenes.solution, scenes.payoff]} /> : null}
+      <ConceptBadge />
     </AbsoluteFill>
+    </ConceptContext.Provider>
   );
 };

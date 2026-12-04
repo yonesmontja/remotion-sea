@@ -1,7 +1,7 @@
 {
   "name": "remotion-sea",
   "version": "1.0.0",
-  "description": "Engine produksi konten video: storyboard → render Remotion → kalender posting → riset kompetitor",
+  "description": "Engine produksi konten video: storyboard \u2192 render Remotion \u2192 kalender posting \u2192 riset kompetitor",
   "repository": {},
   "license": "UNLICENSED",
   "engines": {
@@ -25,15 +25,16 @@
     "typescript": "5.9.3"
   },
   "scripts": {
-    "sync": "node tools/sync-content.mjs",
-    "dev": "node tools/sync-content.mjs && remotion studio",
-    "new": "node tools/new-content.mjs",
-    "storyboard": "node tools/storyboard.mjs",
-    "render": "node tools/render.mjs",
-    "calendar": "node tools/calendar.mjs",
-    "research": "node tools/research.mjs",
-    "build": "node tools/sync-content.mjs && remotion bundle",
-    "lint": "node tools/sync-content.mjs && eslint src && tsc"
+    "sync": "node --no-warnings tools/sync-content.mjs",
+    "dev": "node --no-warnings tools/sync-content.mjs && remotion studio",
+    "new": "node --no-warnings tools/new-content.mjs",
+    "storyboard": "node --no-warnings tools/storyboard.mjs",
+    "render": "node --no-warnings tools/render.mjs",
+    "calendar": "node --no-warnings tools/calendar.mjs",
+    "research": "node --no-warnings tools/research.mjs",
+    "build": "node --no-warnings tools/sync-content.mjs && remotion bundle",
+    "lint": "node --no-warnings tools/sync-content.mjs && eslint src && tsc",
+    "brief": "node --no-warnings tools/brief.mjs"
   },
   "allowScripts": {
     "esbuild": false

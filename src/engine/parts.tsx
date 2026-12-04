@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, OffthreadVideo, getStaticFiles, staticFile } from "remotion";
+import { AbsoluteFill, OffthreadVideo, getStaticFiles, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { CaptionWord, H, W, back, lerp, prog } from "./lib";
 
 export const full: React.CSSProperties = { position: "absolute", left: 0, top: 0, width: W, height: H };
@@ -7,32 +7,56 @@ export const full: React.CSSProperties = { position: "absolute", left: 0, top: 0
 /** Apakah file ada di folder public/ (footage tidak di-commit, jadi bisa saja belum ada). */
 export const hasStaticFile = (path: string) => getStaticFiles().some((f) => f.name === path);
 
+/** Naskah berwaktu untuk placeholder animatik (diisi template dari props). */
+export type ConceptInfo = { mode: "konsep" | "final"; lines: { beat?: string; teks: string; arahan?: string; start: number; end: number }[] };
+export const ConceptContext = React.createContext<ConceptInfo>({ mode: "final", lines: [] });
+
+/** Pengganti footage selama konsep: menampilkan kalimat naskah yang sedang diucapkan + arahan rekam. */
+const Animatic: React.FC<{ src: string; style?: React.CSSProperties; minimal?: boolean }> = ({ src, style, minimal }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const t = frame / fps;
+  const { lines } = React.useContext(ConceptContext);
+  const line = lines.find((l) => t >= l.start - 0.2 && t < l.end + 0.4) ?? lines.filter((l) => l.start <= t).pop();
+  return (
+    <div
+      style={{
+        ...full,
+        ...style,
+        background: "radial-gradient(ellipse at 50% 42%, #3b4a3b 0%, #1d241d 70%)",
+        overflow: "hidden",
+        fontFamily: "Inter",
+        color: "#e7f2e7",
+      }}
+    >
+      {/* siluet presenter */}
+      <div style={{ position: "absolute", left: 340, top: 560, width: 400, height: 480, borderRadius: "50%", background: "rgba(255,255,255,.10)" }} />
+      <div style={{ position: "absolute", left: 160, top: 1040, width: 760, height: 900, borderRadius: "380px 380px 0 0", background: "rgba(255,255,255,.08)" }} />
+      {minimal ? null : (
+        <>
+          <div style={{ position: "absolute", left: 60, top: 540, right: 60, textAlign: "center", fontSize: 30, fontWeight: 800, letterSpacing: 4, opacity: 0.75 }}>
+            ANIMATIK · FOOTAGE BELUM DIREKAM
+          </div>
+          {line ? (
+            <div style={{ position: "absolute", left: 80, right: 80, top: 600, textAlign: "center", textShadow: "0 2px 12px rgba(0,0,0,.6)" }}>
+              {line.beat ? <div style={{ fontSize: 34, fontWeight: 800, color: "#fcd34d", marginBottom: 14 }}>{line.beat.toUpperCase()}</div> : null}
+              <div style={{ fontSize: 44, fontWeight: 600, lineHeight: 1.25, opacity: 0.9 }}>“{line.teks}”</div>
+              {line.arahan ? <div style={{ fontSize: 32, fontWeight: 500, marginTop: 18, opacity: 0.65 }}>🎬 {line.arahan}</div> : null}
+            </div>
+          ) : (
+            <div style={{ position: "absolute", left: 80, right: 80, top: 600, textAlign: "center", fontSize: 32, opacity: 0.6 }}>public/{src}</div>
+          )}
+        </>
+      )}
+    </div>
+  );
+};
+
 /**
- * Video dari public/. Kalau file belum ada, tampilkan placeholder supaya Studio tetap bisa dipakai.
+ * Video dari public/. Kalau file belum ada (tahap konsep), tampilkan animatik naskah.
  */
 export const MediaVideo: React.FC<{ src: string; muted?: boolean; style?: React.CSSProperties }> = ({ src, muted, style }) => {
-  if (!hasStaticFile(src)) {
-    return (
-      <div
-        style={{
-          ...full,
-          ...style,
-          background: "repeating-linear-gradient(45deg,#1f2a1f,#1f2a1f 40px,#243324 40px,#243324 80px)",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          color: "#cde8cd",
-          fontFamily: "Inter",
-          fontSize: 34,
-          textAlign: "center",
-          padding: 60,
-          boxSizing: "border-box",
-        }}
-      >
-        {muted ? "" : `Footage belum ada:\npublic/${src}`}
-      </div>
-    );
-  }
+  if (!hasStaticFile(src)) return <Animatic src={src} style={style} minimal={muted} />;
   return <OffthreadVideo src={staticFile(src)} muted={muted} style={{ ...full, ...style }} />;
 };
 
@@ -220,4 +244,15 @@ export const Caption: React.FC<{ t: number; words: CaptionWord[]; y: number; dar
 export const Flash: React.FC<{ t: number; cuts: number[]; dur?: number; strength?: number }> = ({ t, cuts, dur = 0.12, strength = 0.35 }) => {
   const f = cuts.map((c) => (t >= c ? 1 - prog(t, c, c + dur) : 0)).reduce((a, b) => Math.max(a, b), 0);
   return f > 0 ? <AbsoluteFill style={{ backgroundColor: `rgba(255,255,255,${f * strength})` }} /> : null;
+};
+
+/** Lencana di sudut layar selama mode konsep. */
+export const ConceptBadge: React.FC = () => {
+  const { mode } = React.useContext(ConceptContext);
+  if (mode !== "konsep") return null;
+  return (
+    <div style={{ position: "absolute", right: 36, top: 36, padding: "10px 22px", borderRadius: 99, background: "rgba(252,211,77,.92)", color: "#18181b", fontFamily: "Inter", fontWeight: 900, fontSize: 28, letterSpacing: 2 }}>
+      KONSEP
+    </div>
+  );
 };
