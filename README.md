@@ -10,9 +10,9 @@ Semua video dibangun dengan [Remotion](https://remotion.dev) (React). Setiap kon
 
 ## 1. Pasang di laptop
 
-### Cara A: Docker + VS Code (disarankan; tidak perlu memasang Node/Python)
+### Cara A: Docker (disarankan; tidak perlu memasang Node/Python)
 
-Yang dibutuhkan: Docker Desktop (sedang berjalan), Git, dan VS Code dengan ekstensi **Dev Containers**.
+Yang dibutuhkan: Docker Desktop (sedang berjalan) dan Git. VS Code (ekstensi **Dev Containers**) opsional.
 
 ```bash
 git clone https://github.com/yonesmontja/remotion-sea.git
@@ -29,7 +29,7 @@ docker compose up -d --build
 Build pertama memakan ±5–10 menit (mengunduh Chrome headless, Node, dan faster-whisper). Setelah itu buka **http://localhost:3123**.
 
 - Container ini terpisah dari aplikasi Docker Anda yang lain: proyek `remotion-sea`, container `remotion-sea-studio`, port **3123**. Kalau port 3123 sudah dipakai, ubah angka kiri di `docker-compose.yml` (mis. `"3200:3123"`).
-- Folder repo di-mount ke container. Edit file di VS Code biasa, dan Studio memuat ulang otomatis.
+- Folder repo di-mount ke container. Edit di Studio (lihat bagian 2) atau di VS Code; keduanya tersinkron otomatis.
 
 Menjalankan perintah engine di dalam container:
 
@@ -91,19 +91,36 @@ Footage **tidak** ikut di repo karena repo ini publik. Salin rekaman ke folder s
 public/media/retensi-video/edited.mp4
 ```
 
-## 2. Atur animasi secara interaktif (Remotion Studio)
+## 2. Kerja penuh di Studio (tanpa VS Code)
+
+Semua isi konten bisa diubah **dan disimpan** langsung di Remotion Studio (browser). VS Code tidak wajib.
+
+Buka **http://localhost:3123** (Docker) atau jalankan `npm run dev` (tanpa Docker).
+
+| Mau apa | Caranya di Studio |
+|---|---|
+| Pilih konten | panel kiri → folder **Konten** → klik nama konten |
+| Ubah naskah, adegan, waktu, teks, warna, caption posting, jadwal | panel kanan → **Default Props** → ketik di kolomnya. **Tersimpan otomatis** ke `content/<slug>/storyboard.json` |
+| Atur waktu animasi | ketik di kolom waktu: `@kata` (ikut ucapan, mis. `@begitu-0.1`) atau detik (`4.2`). Kalau kata tidak ada di naskah, muncul kotak merah di pratinjau |
+| Batal | `Ctrl+Z` di Studio (atau ikon ↶ kanan atas) |
+| Konten baru | klik kanan **template** (atau konten lain) → **Duplicate...** → isi ID, mis. `tips-hook` → folder `content/tips-hook/` dibuat otomatis (status `konsep`) |
+| Ganti nama | klik kanan → **Rename...** (folder ikut ganti nama) |
+| Hapus | klik kanan → **Delete...** → konten dipindah ke `content/_arsip/` (bisa dikembalikan) |
+| Render video / gambar | tombol **Render** kanan bawah → hasil di folder `out/` |
+
+Setiap kali Anda menyimpan, `storyboard.md`, `brief-rekaman.md`, dan `teleprompter.txt` konten itu ikut diperbarui. Tab **JSON** di panel kanan menampilkan semua isi sekaligus kalau Anda lebih suka mengetik langsung.
+
+Yang masih perlu satu perintah (karena butuh program di luar browser):
 
 ```bash
-npm run dev
+docker compose exec studio python tools/transcribe.py tips-hook
 ```
 
-Browser terbuka di `http://localhost:3000`. Di sana Anda bisa:
+```bash
+docker compose exec studio npm run calendar
+```
 
-- memutar dan menggeser timeline frame per frame;
-- mengubah props di **panel kanan** (warna, waktu adegan, teks, label segmen) dan langsung melihat hasilnya;
-- mengedit `content/<slug>/storyboard.json` atau kode di `src/`. Studio memuat ulang otomatis.
-
-Perubahan props di panel kanan bersifat sementara. Supaya permanen, salin nilainya ke `storyboard.json`.
+Cara kerjanya: `tools/studio-sync.mjs` membuat `src/studio/compositions.generated.tsx` dari setiap `storyboard.json` dengan props tertulis langsung (syarat Save di Studio). Setiap Save disalin balik ke `storyboard.json`, dan sebaliknya: mengedit `storyboard.json` (mis. di VS Code atau hasil `git pull`) langsung tampil di Studio. File yang lebih baru menang.
 
 ## 3. Alur produksi satu konten: konsep dulu, footage belakangan
 
@@ -114,8 +131,8 @@ naskah + adegan → animatik → ubah-ubah   →    brief rekaman → rekam → 
 
 | Tahap | Langkah | Perintah | Hasil |
 |---|---|---|---|
-| Konsep | 1. Buat konten | `npm run new -- tips-hook "3 hook yang bikin orang berhenti scroll"` | `content/tips-hook/storyboard.json` berstatus `konsep` |
-| Konsep | 2. Tulis naskah & susun adegan | edit `naskah` dan `scenes` di `storyboard.json` | waktu diperkirakan otomatis dari naskah dan `tempo` |
+| Konsep | 1. Buat konten | Studio: klik kanan **template** → **Duplicate...**, atau `npm run new -- tips-hook "3 hook yang bikin orang berhenti scroll"` | `content/tips-hook/storyboard.json` berstatus `konsep` |
+| Konsep | 2. Tulis naskah & susun adegan | Studio: panel kanan `naskah` dan `scenes` (atau edit `storyboard.json`) | waktu diperkirakan otomatis dari naskah dan `tempo` |
 | Konsep | 3. Lihat & ubah-ubah animatik | `npm run dev` | animatik: grafis + teks per kata + siluet presenter berisi kalimat naskah dan arahan |
 | Konsep | 4. Dokumen storyboard | `npm run storyboard -- tips-hook` | `storyboard.md` (shot list, naskah, VO, rencana posting) |
 | Konsep | 5. (opsional) Render animatik | `npm run render -- tips-hook` | `out/tips-hook-animatik.mp4` untuk dikirim ke tim/klien |
@@ -243,6 +260,8 @@ src/templates/retensi/   template reel retensi
 src/templates/storyboard/ mesin storyboard generik + skema zod
 tools/                   new, brief, transcribe, storyboard, render, calendar, research
 src/engine/concept.ts    estimasi waktu dari naskah + jangkar "@kata"
+src/studio/              form Studio (skema), komponen pembungkus, file komposisi hasil generate
+tools/studio-sync.mjs    sinkronisasi dua arah Studio ⇄ storyboard.json
 plan/                    konfigurasi & hasil kalender
 research/                konfigurasi, data, laporan riset
 public/media/            footage lokal (tidak di-commit)

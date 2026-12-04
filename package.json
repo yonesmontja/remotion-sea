@@ -1,7 +1,7 @@
 {
   "name": "remotion-sea",
   "version": "1.0.0",
-  "description": "Engine produksi konten video: storyboard \u2192 render Remotion \u2192 kalender posting \u2192 riset kompetitor",
+  "description": "Engine produksi konten video: storyboard → render Remotion → kalender posting → riset kompetitor",
   "repository": {},
   "license": "UNLICENSED",
   "engines": {
@@ -9,6 +9,7 @@
   },
   "private": true,
   "dependencies": {
+    "@babel/parser": "^7.29.17",
     "@remotion/cli": "4.0.548",
     "@remotion/zod-types": "^4.0.548",
     "react": "19.3.1",
@@ -26,7 +27,7 @@
   },
   "scripts": {
     "sync": "node --no-warnings tools/sync-content.mjs",
-    "dev": "node --no-warnings tools/sync-content.mjs && remotion studio",
+    "dev": "node --no-warnings tools/dev.mjs",
     "new": "node --no-warnings tools/new-content.mjs",
     "storyboard": "node --no-warnings tools/storyboard.mjs",
     "render": "node --no-warnings tools/render.mjs",

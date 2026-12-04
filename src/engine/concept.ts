@@ -63,22 +63,34 @@ export const resolveAnchor = (anchor: string, words: Word[]): number | null => {
 
 export const isAnchor = (v: unknown): v is string => typeof v === "string" && v.startsWith("@");
 
+/** Kunci yang berisi waktu: nilainya boleh jangkar "@frasa" atau detik dalam teks ("4.2"). */
+export const TIME_KEYS = new Set([
+  "start", "end", "at",
+  "problem", "solution", "payoff",
+  "morphAt", "hookCardOut", "emphasisAt", "curiosityEnd", "cliffAt", "problemZoomOut", "payoffTagAt", "payoffZoomOut",
+  "rehookArrowAt", "playhead",
+]);
+const NUMERIC = /^\s*-?\d+(?:[.,]\d+)?\s*$/;
+
 /**
- * Ganti semua nilai "@frasa" di dalam objek (rekursif) menjadi detik.
+ * Ganti semua nilai waktu di dalam objek (rekursif) menjadi detik:
+ * - "@frasa" di mana pun → detik dari daftar kata
+ * - "4.2" / "4,2" pada kunci waktu (TIME_KEYS) → 4.2
  * Jangkar yang tidak ditemukan dicatat di `missing` dan diberi nilai `fallback`.
  */
 export const resolveDeep = <T>(obj: T, words: Word[], missing: string[] = [], fallback = 0): T => {
-  const walk = (v: unknown): unknown => {
+  const walk = (v: unknown, key: string): unknown => {
     if (isAnchor(v)) {
       const r = resolveAnchor(v, words);
       if (r === null) missing.push(v);
       return r ?? fallback;
     }
-    if (Array.isArray(v)) return v.map(walk);
-    if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, walk(x)]));
+    if (typeof v === "string" && TIME_KEYS.has(key) && NUMERIC.test(v)) return Number(v.replace(",", "."));
+    if (Array.isArray(v)) return v.map((x) => walk(x, key));
+    if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, walk(x, k)]));
     return v;
   };
-  return walk(obj) as T;
+  return walk(obj, "") as T;
 };
 
 /** Waktu tiap baris naskah, dicocokkan ke daftar kata (estimasi atau transkrip asli). */
@@ -95,7 +107,7 @@ export const timeLines = (naskah: ScriptLine[], words: Word[]): TimedLine[] => {
   return out;
 };
 
-type SceneLike = { start: number | string; end?: number | string };
+type SceneLike = { start: number | string; end?: number | string | null };
 
 /**
  * Siapkan storyboard untuk dirender:
@@ -116,7 +128,7 @@ export const prepare = <S extends { naskah?: ScriptLine[]; tempo?: number; durat
   const scenes = (resolved.scenes as { start: number; end?: number }[]).map((s, i, arr) => ({
     ...s,
     start: i === 0 ? 0 : s.start,
-    end: typeof s.end === "number" ? s.end : (arr[i + 1]?.start ?? duration),
+    end: typeof s.end === "number" && s.end > 0 ? s.end : (arr[i + 1]?.start ?? duration),
   }));
   return {
     mode: (real ? "final" : "konsep") as "final" | "konsep",

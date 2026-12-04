@@ -15,3 +15,7 @@ public/media/*
 
 # Dibuat otomatis oleh tools/sync-content.mjs setiap dev/render
 src/content.generated.ts
+
+# Dibuat otomatis dari content/<slug>/storyboard.json; hasil Save di Studio disalin balik ke sana
+src/studio/compositions.generated.tsx
+.studio-sync.json
