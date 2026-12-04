@@ -239,6 +239,14 @@ export const Compositions: React.FC = () => (
 /** Tulis ulang file Studio + daftar transkrip dari storyboard.json (hanya kalau isinya berubah). */
 export const generate = () => {
   const slugs = listSlugs();
+  // Folder rekaman tiap konten harus berisi file supaya muncul di panel Assets Studio (tempat unggah rekaman).
+  for (const s of slugs) {
+    if (s.startsWith("_")) continue;
+    const dir = path.join(root, "public", "media", s);
+    fs.mkdirSync(dir, { recursive: true });
+    const note = path.join(dir, "TARUH-REKAMAN-DI-SINI.txt");
+    if (!fs.existsSync(note)) fs.writeFileSync(note, `Unggah rekaman HP untuk konten "${s}" ke folder ini (Studio → Assets → folder ini → ⋯ → Upload...).\nNama file bebas. Studio akan memotong take ulang, "eee", dan jeda secara otomatis.\n`);
+  }
   const entries = slugs.map((s) => {
     const sb = readJson(sbPath(s));
     let frames = 300;

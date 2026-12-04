@@ -116,7 +116,10 @@ Setiap kali Anda menyimpan, `storyboard.md`, `brief-rekaman.md`, dan `teleprompt
 
 Rekam langsung dari HP tanpa diedit. Kalau salah, ulangi kalimatnya dari awal kalimat.
 
-1. Seret rekaman ke **Assets → media/&lt;slug&gt;** di Studio (nama file bebas).
+1. Masukkan rekaman (nama file bebas), salah satu cara:
+   - Studio → tab **Assets** → buka folder **media** → seret file video dari laptop tepat ke atas folder **&lt;slug&gt;** (folder menyala saat siap dilepas);
+   - Studio → tab **Assets** → arahkan mouse ke folder **&lt;slug&gt;** → ikon **⋯** → **Upload...** → pilih file;
+   - atau salin lewat File Explorer ke `remotion-sea\public\media\<slug>\`.
 2. Studio menganalisis sendiri (±1–5 menit; kotak biru "Menganalisis…" di pratinjau):
    - Whisper mentranskripsi kata per kata, lalu dicocokkan dengan **naskah**;
    - kalimat yang diulang → hanya **take terakhir** yang disimpan;
