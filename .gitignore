@@ -12,3 +12,6 @@ public/media/*
 !public/media/README.md
 *.mov
 *.MOV
+
+# Dibuat otomatis oleh tools/sync-content.mjs setiap dev/render
+src/content.generated.ts
