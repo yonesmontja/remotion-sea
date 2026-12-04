@@ -1,0 +1,13 @@
+{
+  "name": "remotion-sea",
+  "dockerComposeFile": ["../docker-compose.yml"],
+  "service": "studio",
+  "workspaceFolder": "/app",
+  "shutdownAction": "stopCompose",
+  "customizations": {
+    "vscode": {
+      "extensions": ["dbaeumer.vscode-eslint", "esbenp.prettier-vscode", "ms-python.python"],
+      "settings": { "editor.formatOnSave": true, "editor.defaultFormatter": "esbenp.prettier-vscode" }
+    }
+  }
+}

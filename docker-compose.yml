@@ -1,0 +1,22 @@
+# Jalankan:  docker compose up -d        lalu buka http://localhost:3123
+# Perintah:  docker compose exec studio npm run render -- retensi-video
+name: remotion-sea
+
+services:
+  studio:
+    build: .
+    image: remotion-sea:latest
+    container_name: remotion-sea-studio
+    init: true
+    ports:
+      - "3123:3123"          # ganti angka kiri kalau port 3123 sudah dipakai aplikasi lain
+    volumes:
+      - .:/app                         # kode & konten dari laptop (edit di VS Code, Studio reload otomatis)
+      - node_modules:/app/node_modules # dependensi Linux tetap di dalam container
+      - hf-cache:/cache/hf             # model faster-whisper (unduh sekali)
+    environment:
+      - WATCHPACK_POLLING=true
+
+volumes:
+  node_modules:
+  hf-cache:

@@ -8,7 +8,64 @@ Semua video dibangun dengan [Remotion](https://remotion.dev) (React). Setiap kon
 
 ---
 
-## 1. Pasang di laptop (sekali saja)
+## 1. Pasang di laptop
+
+### Cara A: Docker + VS Code (disarankan; tidak perlu memasang Node/Python)
+
+Yang dibutuhkan: Docker Desktop (sedang berjalan), Git, dan VS Code dengan ekstensi **Dev Containers**.
+
+```bash
+git clone https://github.com/yonesmontja/remotion-sea.git
+```
+
+```bash
+cd remotion-sea
+```
+
+```bash
+docker compose up -d --build
+```
+
+Build pertama memakan ±5–10 menit (mengunduh Chrome headless, Node, dan faster-whisper). Setelah itu buka **http://localhost:3123**.
+
+- Container ini terpisah dari aplikasi Docker Anda yang lain: proyek `remotion-sea`, container `remotion-sea-studio`, port **3123**. Kalau port 3123 sudah dipakai, ubah angka kiri di `docker-compose.yml` (mis. `"3200:3123"`).
+- Folder repo di-mount ke container. Edit file di VS Code biasa, dan Studio memuat ulang otomatis.
+
+Menjalankan perintah engine di dalam container:
+
+```bash
+docker compose exec studio npm run render -- retensi-video
+```
+
+```bash
+docker compose exec studio python tools/transcribe.py retensi-video
+```
+
+```bash
+docker compose exec studio npm run calendar
+```
+
+Hasil render muncul di folder `out/` di laptop Anda.
+
+Mematikan dan menyalakan lagi:
+
+```bash
+docker compose stop
+```
+
+```bash
+docker compose start
+```
+
+**Lewat VS Code:** buka folder repo, lalu Command Palette (`Ctrl/Cmd+Shift+P`) → **Dev Containers: Reopen in Container**. VS Code akan bekerja di dalam container, Studio otomatis jalan di port 3123, dan terminal VS Code langsung bisa menjalankan `npm run …` tanpa awalan `docker compose exec`.
+
+Setelah `package.json` berubah (dependensi baru):
+
+```bash
+docker compose build && docker compose run --rm studio npm ci
+```
+
+### Cara B: langsung tanpa Docker
 
 Yang dibutuhkan:
 
