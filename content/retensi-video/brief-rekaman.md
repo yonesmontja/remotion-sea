@@ -37,16 +37,14 @@ Ucapkan kata-kata dalam naskah persis seperti tertulis. Animasi menempel pada ka
 - [ ] Cahaya dari depan/samping (jendela), bukan dari belakang
 - [ ] Mode pesawat / notifikasi mati
 - [ ] Rekam 2 dtk hening di awal (untuk denoise)
-- [ ] Rekam naskah utuh sekali jalan; kalau salah, ulangi kalimat itu saja, editor memakai take terakhir
+- [ ] Rekam naskah utuh sekali jalan; kalau salah, ulangi kalimat itu dari awal kalimat (take terakhir yang dipakai otomatis)
 - [ ] Bicara di tempo ±112 kata/menit (sedikit lebih cepat dari ngobrol biasa)
 
-## Setelah rekam
+## Setelah rekam (tanpa edit manual)
 
-```bash
-# 1. salin rekaman yang sudah dirapikan ke public/media/retensi-video/edited.mp4
-# 2. transkripsi kata per kata → mode FINAL
-python tools/transcribe.py retensi-video
-# 3. cek jangkar & frame kunci
-npm run storyboard -- retensi-video
-npm run render -- retensi-video --keys
-```
+1. Buka Studio → tab **Assets** → seret file rekaman HP ke folder `media/retensi-video` (nama file bebas). Atau salin ke `public/media/retensi-video/`.
+2. Tunggu 1–5 menit. Studio menganalisis sendiri: take ulang, "eee", dan jeda panjang dibuang (kotak hijau muncul di pratinjau).
+3. Cek panel kanan → **potong → segmen**. Matikan/nyalakan **simpan** per bagian kalau perlu.
+4. Klik **Render**.
+
+Kalau salah saat rekam, cukup ulangi kalimatnya dari awal kalimat. Sistem memakai take **terakhir**.

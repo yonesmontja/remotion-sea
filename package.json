@@ -35,7 +35,8 @@
     "research": "node --no-warnings tools/research.mjs",
     "build": "node --no-warnings tools/sync-content.mjs && remotion bundle",
     "lint": "node --no-warnings tools/sync-content.mjs && eslint src && tsc",
-    "brief": "node --no-warnings tools/brief.mjs"
+    "brief": "node --no-warnings tools/brief.mjs",
+    "potong": "node --no-warnings tools/potong.mjs"
   },
   "allowScripts": {
     "esbuild": false

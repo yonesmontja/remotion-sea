@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, OffthreadVideo, getStaticFiles, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, OffthreadVideo, Sequence, getStaticFiles, interpolate, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { CaptionWord, H, W, back, lerp, prog } from "./lib";
 
 export const full: React.CSSProperties = { position: "absolute", left: 0, top: 0, width: W, height: H };
@@ -53,9 +53,38 @@ const Animatic: React.FC<{ src: string; style?: React.CSSProperties; minimal?: b
 };
 
 /**
+ * Potong otomatis: video utama (`target`) diganti bagian-bagian rekaman mentah (`sumber`) yang disimpan.
+ * Tidak merusak file asli; potongan bisa diubah kapan saja di Studio.
+ */
+export type CutInfo = { target: string; sumber: string; ranges: { from: number; len: number; at: number }[]; zoom: boolean } | null;
+export const CutContext = React.createContext<CutInfo>(null);
+
+const CutVideo: React.FC<{ cut: NonNullable<CutInfo>; muted?: boolean; style?: React.CSSProperties }> = ({ cut, muted, style }) => (
+  <>
+    {cut.ranges.map((r, i) => {
+      const scale = cut.zoom && i % 2 === 1 ? 1.07 : 1;
+      return (
+        <Sequence key={i} from={r.at} durationInFrames={r.len} layout="none">
+          <OffthreadVideo
+            src={staticFile(cut.sumber)}
+            trimBefore={r.from}
+            muted={muted}
+            // fade 2 frame di tiap sambungan supaya tidak ada bunyi "klik"
+            volume={(f) => interpolate(f, [0, 2, r.len - 2, r.len], [0, 1, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })}
+            style={{ ...full, objectFit: "cover", ...style, transform: `${style?.transform ?? ""} scale(${scale})`, transformOrigin: "50% 35%" }}
+          />
+        </Sequence>
+      );
+    })}
+  </>
+);
+
+/**
  * Video dari public/. Kalau file belum ada (tahap konsep), tampilkan animatik naskah.
  */
 export const MediaVideo: React.FC<{ src: string; muted?: boolean; style?: React.CSSProperties }> = ({ src, muted, style }) => {
+  const cut = React.useContext(CutContext);
+  if (cut && src === cut.target && hasStaticFile(cut.sumber)) return <CutVideo cut={cut} muted={muted} style={style} />;
   if (!hasStaticFile(src)) return <Animatic src={src} style={style} minimal={muted} />;
   return <OffthreadVideo src={staticFile(src)} muted={muted} style={{ ...full, ...style }} />;
 };

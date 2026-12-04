@@ -106,15 +106,31 @@ Buka **http://localhost:3123** (Docker) atau jalankan `npm run dev` (tanpa Docke
 | Konten baru | klik kanan **template** (atau konten lain) → **Duplicate...** → isi ID, mis. `tips-hook` → folder `content/tips-hook/` dibuat otomatis (status `konsep`) |
 | Ganti nama | klik kanan → **Rename...** (folder ikut ganti nama) |
 | Hapus | klik kanan → **Delete...** → konten dipindah ke `content/_arsip/` (bisa dikembalikan) |
+| Masukkan rekaman | tab **Assets** (kiri atas) → seret file video dari laptop ke folder `media/<slug>` |
+| Potong otomatis | terjadi sendiri setelah rekaman masuk, lihat bagian berikut |
 | Render video / gambar | tombol **Render** kanan bawah → hasil di folder `out/` |
 
 Setiap kali Anda menyimpan, `storyboard.md`, `brief-rekaman.md`, dan `teleprompter.txt` konten itu ikut diperbarui. Tab **JSON** di panel kanan menampilkan semua isi sekaligus kalau Anda lebih suka mengetik langsung.
 
-Yang masih perlu satu perintah (karena butuh program di luar browser):
+### Potong otomatis rekaman mentah
 
-```bash
-docker compose exec studio python tools/transcribe.py tips-hook
-```
+Rekam langsung dari HP tanpa diedit. Kalau salah, ulangi kalimatnya dari awal kalimat.
+
+1. Seret rekaman ke **Assets → media/&lt;slug&gt;** di Studio (nama file bebas).
+2. Studio menganalisis sendiri (±1–5 menit; kotak biru "Menganalisis…" di pratinjau):
+   - Whisper mentranskripsi kata per kata, lalu dicocokkan dengan **naskah**;
+   - kalimat yang diulang → hanya **take terakhir** yang disimpan;
+   - **"eee/emm/hmm"** dibuang (kalau Whisper menuliskannya);
+   - **jeda** lebih dari `jedaMaks` (default 0,4 dtk) dibuang, diukur dari kerasnya suara, bukan hanya dari teks;
+   - ejaan Whisper diganti ejaan naskah ("kalo" → "Kalau", "huk" → "hook"), jadi caption dan jangkar `@kata` tetap tepat.
+3. Kotak hijau muncul: ringkasan hasil (mis. "95 dtk → 61 dtk, 3 take ulang dibuang"). Panel kanan → **potong → segmen** berisi semua bagian. Centang/lepas **simpan** untuk memasukkan/membuang bagian; ubah `dari`/`sampai` untuk merapikan. Durasi dan animasi langsung menyesuaikan.
+4. Klik **Render**.
+
+File rekaman asli tidak diubah: pemotongan dilakukan saat render, jadi bisa diubah kapan saja. `zoomPotongan` memberi zoom 7% bergantian di tiap potongan supaya lompatan wajah tidak kentara. Ubah `jedaMaks`/`buangEee`/`takeTerakhir`, lalu centang `analisisUlang` untuk menyusun ulang daftar. Matikan `aktif` kalau ingin memakai video yang Anda edit sendiri (kolom `video`).
+
+Batasannya: Whisper kadang tidak menuliskan "eee" yang menempel di kata. Dengarkan sekali sebelum render, lalu buang bagian yang masih mengganggu lewat `segmen`.
+
+Satu-satunya yang masih memakai perintah: kalender posting.
 
 ```bash
 docker compose exec studio npm run calendar
@@ -137,8 +153,8 @@ naskah + adegan → animatik → ubah-ubah   →    brief rekaman → rekam → 
 | Konsep | 4. Dokumen storyboard | `npm run storyboard -- tips-hook` | `storyboard.md` (shot list, naskah, VO, rencana posting) |
 | Konsep | 5. (opsional) Render animatik | `npm run render -- tips-hook` | `out/tips-hook-animatik.mp4` untuk dikirim ke tim/klien |
 | Produksi | 6. **Permintaan footage** | `npm run brief -- tips-hook` | `brief-rekaman.md` (daftar take, arahan, wajah tampil/suara saja, durasi, checklist teknis) + `teleprompter.txt` |
-| Produksi | 7. Rekam & rapikan | rekam di HP, potong jeda | `public/media/tips-hook/edited.mp4` |
-| Produksi | 8. Transkripsi kata per kata | `python tools/transcribe.py tips-hook` | `transcript.json` → **mode FINAL**: animasi menempel ke suara asli |
+| Produksi | 7. Rekam | rekam di HP tanpa diedit; seret ke Studio → Assets → `media/tips-hook` | rekaman mentah |
+| Produksi | 8. Potong & transkripsi otomatis | jalan sendiri di Studio (atau `npm run potong -- tips-hook`) | take ulang/eee/jeda dibuang → **mode FINAL**: animasi menempel ke suara asli |
 | Produksi | 9. Cek jangkar & frame kunci | `npm run storyboard -- tips-hook` lalu `npm run render -- tips-hook --keys` | peringatan kalau ada kata jangkar yang tidak terucap |
 | Produksi | 10. Render final | `npm run render -- tips-hook` | `out/tips-hook.mp4` (1080×1920, 30 fps, audio) |
 | Distribusi | 11. Jadwalkan | `npm run calendar` | `plan/kalender-<tgl>.md/.csv/.ics` |
@@ -157,7 +173,7 @@ Waktu animasi **tidak** ditulis dalam detik, melainkan ditempelkan ke kata di na
 | `"@Awalnya-0.12"` / `"@hook+0.3"` | digeser beberapa detik |
 
 - **Mode KONSEP** (belum ada `transcript.json`): waktu kata diperkirakan dari naskah dan `tempo` (kata/menit). Footage diganti animatik, dan lencana KONSEP tampil di layar. Ubah `tempo` untuk melihat versi lebih cepat atau lambat.
-- **Mode FINAL** (sesudah `transcribe.py`): jangkar yang sama otomatis pindah ke waktu ucapan asli. Storyboard tidak perlu ditulis ulang.
+- **Mode FINAL** (sesudah rekaman masuk dan dianalisis): jangkar yang sama otomatis pindah ke waktu ucapan asli. Storyboard tidak perlu ditulis ulang.
 - Angka detik biasa tetap boleh dipakai (mis. `"at": 4.2`), tapi tidak ikut bergeser saat rekaman masuk.
 - `end` adegan boleh dikosongkan: adegan berakhir saat adegan berikutnya mulai.
 
@@ -262,6 +278,7 @@ tools/                   new, brief, transcribe, storyboard, render, calendar, r
 src/engine/concept.ts    estimasi waktu dari naskah + jangkar "@kata"
 src/studio/              form Studio (skema), komponen pembungkus, file komposisi hasil generate
 tools/studio-sync.mjs    sinkronisasi dua arah Studio ⇄ storyboard.json
+tools/potong.mjs         potong otomatis rekaman mentah (take ulang, eee, jeda)
 plan/                    konfigurasi & hasil kalender
 research/                konfigurasi, data, laporan riset
 public/media/            footage lokal (tidak di-commit)

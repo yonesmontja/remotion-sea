@@ -4,6 +4,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { prepare } from "../src/engine/concept.ts";
+import { loadTranscript } from "./studio-sync.mjs";
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const args = process.argv.slice(2);
@@ -24,8 +25,7 @@ const cell = (s) => (s ?? "").toString().replace(/\|/g, "\\|").replace(/\n/g, "<
 for (const slug of slugs) {
   const dir = path.join(root, "content", slug);
   const raw = JSON.parse(fs.readFileSync(path.join(dir, "storyboard.json"), "utf8"));
-  const trPath = path.join(dir, "transcript.json");
-  const prep = prepare(raw, fs.existsSync(trPath) ? JSON.parse(fs.readFileSync(trPath, "utf8")) : null);
+  const prep = prepare(raw, loadTranscript(slug, raw));
   const sb = prep.storyboard;
   const words = prep.words;
   const vo = (a, b) => words.filter((w) => w.start >= a - 0.01 && w.start < b).map((w) => w.w).join(" ");

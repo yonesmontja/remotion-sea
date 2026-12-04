@@ -8,7 +8,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
-import { TIME_KEYS, prepare } from "../src/engine/concept.ts";
+import { TIME_KEYS, effectiveTranscript, prepare } from "../src/engine/concept.ts";
 
 const require = createRequire(import.meta.url);
 export const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
@@ -20,7 +20,7 @@ const STATE_FILE = path.join(root, ".studio-sync.json");
 const readState = () => (fs.existsSync(STATE_FILE) ? readJson(STATE_FILE).ids ?? [] : null);
 
 /** Kolom storyboard yang bisa diedit di Studio (urutan = urutan di form). */
-const STUDIO_KEYS = ["slug", "title", "template", "tempo", "naskah", "video", "duration", "style", "scenes", "retensi", "rekaman", "post"];
+const STUDIO_KEYS = ["slug", "title", "template", "tempo", "naskah", "video", "duration", "style", "scenes", "potong", "retensi", "rekaman", "post"];
 
 export const compId = (slug) => slug.replace(/^_+/, "").replace(/[^a-zA-Z0-9-]/g, "-");
 const readJson = (f) => JSON.parse(fs.readFileSync(f, "utf8"));
@@ -38,6 +38,14 @@ export const listSlugs = () =>
     .filter((d) => d.isDirectory() && fs.existsSync(sbPath(d.name)))
     .map((d) => d.name)
     .sort();
+
+/** Transkrip efektif (memperhitungkan potong otomatis) untuk tools Node. */
+export const loadTranscript = (slug, sb = readJson(sbPath(slug))) => {
+  const f = (n) => path.join(contentDir, slug, n);
+  const tr = fs.existsSync(f("transcript.json")) ? readJson(f("transcript.json")) : null;
+  const raw = fs.existsSync(f("transcript-mentah.json")) ? readJson(f("transcript-mentah.json")) : null;
+  return effectiveTranscript(sb, tr, raw);
+};
 
 /** Bentuk yang tampil di Studio: hanya kolom STUDIO_KEYS, semua waktu sebagai teks. */
 export const toStudio = (sb) => {
@@ -233,10 +241,9 @@ export const generate = () => {
   const slugs = listSlugs();
   const entries = slugs.map((s) => {
     const sb = readJson(sbPath(s));
-    const tr = path.join(contentDir, s, "transcript.json");
     let frames = 300;
     try {
-      frames = Math.max(1, Math.round(prepare(sb, fs.existsSync(tr) ? readJson(tr) : null).duration * 30));
+      frames = Math.max(1, Math.round(prepare(sb, loadTranscript(s, sb)).duration * 30));
     } catch {
       /* durasi sebenarnya tetap dihitung ulang oleh calculateMetadata di Studio */
     }
@@ -251,11 +258,16 @@ export const generate = () => {
   writeIfChanged(STATE_FILE, JSON.stringify({ ids: entries.map((e) => e.id) }) + "\n");
 
   const ident = (s) => "t_" + s.replace(/[^a-zA-Z0-9]/g, "_");
-  const withTr = slugs.filter((s) => fs.existsSync(path.join(contentDir, s, "transcript.json")));
+  const has = (f) => slugs.filter((s) => fs.existsSync(path.join(contentDir, s, f)));
+  const withTr = has("transcript.json");
+  const withRaw = has("transcript-mentah.json");
   let gen = "// FILE INI DIBUAT OTOMATIS oleh tools/studio-sync.mjs. Jangan diedit manual.\n";
   for (const s of withTr) gen += `import ${ident(s)} from "../content/${s}/transcript.json";\n`;
+  for (const s of withRaw) gen += `import ${ident(s)}_mentah from "../content/${s}/transcript-mentah.json";\n`;
   gen += `\n/** Transkrip kata per kata (hasil tools/transcribe.py). Konten tanpa transkrip = mode KONSEP. */\nexport const TRANSCRIPTS: Record<string, unknown> = {\n`;
   for (const s of withTr) gen += `  ${JSON.stringify(s)}: ${ident(s)},\n`;
+  gen += "};\n\n/** Transkrip rekaman mentah (untuk potong otomatis). */\nexport const RAW_TRANSCRIPTS: Record<string, unknown> = {\n";
+  for (const s of withRaw) gen += `  ${JSON.stringify(s)}: ${ident(s)}_mentah,\n`;
   gen += "};\n";
   writeIfChanged(GEN_FILE, gen);
   return slugs;

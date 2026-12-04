@@ -69,6 +69,29 @@ const retensiSchema = z.object({
   flash: z.boolean(),
 });
 
+const potongSchema = z.object({
+  aktif: z.boolean().describe("Matikan kalau mau memakai video yang Anda edit sendiri (kolom video)"),
+  sumber: z.string().describe("Rekaman mentah di public/. Seret file ke panel Assets → folder media/<slug>; terisi otomatis"),
+  status: z.enum(["menunggu", "menganalisis", "cek", "gagal"]).optional().describe("Diisi otomatis"),
+  pesan: z.string().optional().describe("Ringkasan hasil analisis (otomatis)"),
+  jedaMaks: z.number().min(0.1).max(3).step(0.05).describe("Jeda lebih panjang dari ini (detik) dipotong"),
+  buangEee: z.boolean().describe('Buang "eee/emm/hmm"'),
+  takeTerakhir: z.boolean().describe("Kalimat naskah yang diulang: simpan take terakhir saja"),
+  zoomPotongan: z.boolean().describe("Zoom 7% bergantian di tiap potongan supaya lompatan wajah tidak kentara"),
+  analisisUlang: z.boolean().describe("Centang untuk menyusun ulang daftar potongan dengan pengaturan di atas (pilihan simpan/buang Anda direset)"),
+  segmen: z
+    .array(
+      z.object({
+        dari: z.number().step(0.01).describe("Detik di rekaman mentah"),
+        sampai: z.number().step(0.01),
+        teks: z.string(),
+        simpan: z.boolean().describe("Matikan untuk membuang bagian ini"),
+        alasan: z.string(),
+      }),
+    )
+    .describe("Daftar bagian rekaman mentah. simpan = masuk video"),
+});
+
 export const studioSchema = z.object({
   slug: z.string().describe("Nama folder content/<slug>. Jangan diubah."),
   title: z.string(),
@@ -86,6 +109,7 @@ export const studioSchema = z.object({
     faceTop: z.number().describe("Baris sumber (px) yang tampil di layar terbagi"),
   }),
   scenes: z.array(sceneSchema),
+  potong: potongSchema.optional().describe("Potong otomatis rekaman mentah (take ulang, eee, jeda)"),
   retensi: retensiSchema.optional(),
   rekaman: z
     .object({
