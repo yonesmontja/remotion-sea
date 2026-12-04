@@ -1,0 +1,19 @@
+{
+  "_catatan": "Ubah sesuai ritme Anda. offset = zona waktu lokal (WIB +07:00, WITA +08:00, WIT +09:00).",
+  "mulai": "2026-12-07",
+  "minggu": 4,
+  "offset": "+09:00",
+  "zonaLabel": "WIT",
+  "pengingatMenit": 30,
+  "pilar": [
+    { "nama": "Edukasi konten", "porsi": 50, "contoh": "tips hook, retensi, storytelling" },
+    { "nama": "Behind the scenes", "porsi": 25, "contoh": "proses produksi, alat, kegagalan" },
+    { "nama": "Studi kasus", "porsi": 25, "contoh": "bedah video viral, before/after" }
+  ],
+  "slot": [
+    { "hari": "Senin", "jam": "19:00", "platform": ["instagram", "tiktok"], "pilar": "Edukasi konten" },
+    { "hari": "Rabu", "jam": "12:00", "platform": ["instagram", "facebook"], "pilar": "Behind the scenes" },
+    { "hari": "Jumat", "jam": "19:00", "platform": ["instagram", "tiktok", "youtube-shorts"], "pilar": "Edukasi konten" },
+    { "hari": "Minggu", "jam": "10:00", "platform": ["instagram", "tiktok"], "pilar": "Studi kasus" }
+  ]
+}

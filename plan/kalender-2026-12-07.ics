@@ -1,0 +1,220 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//remotion-sea//kalender//ID
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:2026-12-07-1900-retensi-video@remotion-sea
+DTSTAMP:20261204T125614Z
+DTSTART:20261207T100000Z
+DURATION:PT15M
+SUMMARY:Posting: Grafik retensi: cara bikin penonton bertahan sampai habi
+ s (instagram\, tiktok)
+DESCRIPTION:Penonton kabur di tengah video? Biasanya bukan karena videony
+ a jelek\, tapi karena jawabannya kamu kasih terlalu cepat.\n\nPola yang b
+ ikin orang bertahan:\n1. Hook\n2. Lempar pertanyaan\n3. Tunda jawabannya\
+ n4. Rehook dengan pertanyaan kedua\n5. Baru bongkar payoff di akhir\n\nSi
+ mpan buat video berikutnya 📌\n\n#tipskonten #contentcreator #reelsindone
+ sia #retensivideo #belajarkonten\n\nFile: out/retensi-video.mp4\nCover: F
+ rame 4\,6 dtk (angka 2\,1 jt)
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Posting: Grafik retensi: cara bikin penonton bertahan sampai habis (instagram\, tiktok)
+TRIGGER:-PT30M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:2026-12-09-1200-kosong@remotion-sea
+DTSTAMP:20261204T125614Z
+DTSTART:20261209T030000Z
+DURATION:PT15M
+SUMMARY:Slot kosong: Behind the scenes
+DESCRIPTION:Belum ada konten. Buat: npm run new -- <slug>
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Slot kosong: Behind the scenes
+TRIGGER:-PT30M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:2026-12-11-1900-kosong@remotion-sea
+DTSTAMP:20261204T125614Z
+DTSTART:20261211T100000Z
+DURATION:PT15M
+SUMMARY:Slot kosong: Edukasi konten
+DESCRIPTION:Belum ada konten. Buat: npm run new -- <slug>
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Slot kosong: Edukasi konten
+TRIGGER:-PT30M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:2026-12-13-1000-kosong@remotion-sea
+DTSTAMP:20261204T125614Z
+DTSTART:20261213T010000Z
+DURATION:PT15M
+SUMMARY:Slot kosong: Studi kasus
+DESCRIPTION:Belum ada konten. Buat: npm run new -- <slug>
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Slot kosong: Studi kasus
+TRIGGER:-PT30M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:2026-12-14-1900-kosong@remotion-sea
+DTSTAMP:20261204T125614Z
+DTSTART:20261214T100000Z
+DURATION:PT15M
+SUMMARY:Slot kosong: Edukasi konten
+DESCRIPTION:Belum ada konten. Buat: npm run new -- <slug>
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Slot kosong: Edukasi konten
+TRIGGER:-PT30M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:2026-12-16-1200-kosong@remotion-sea
+DTSTAMP:20261204T125614Z
+DTSTART:20261216T030000Z
+DURATION:PT15M
+SUMMARY:Slot kosong: Behind the scenes
+DESCRIPTION:Belum ada konten. Buat: npm run new -- <slug>
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Slot kosong: Behind the scenes
+TRIGGER:-PT30M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:2026-12-18-1900-kosong@remotion-sea
+DTSTAMP:20261204T125614Z
+DTSTART:20261218T100000Z
+DURATION:PT15M
+SUMMARY:Slot kosong: Edukasi konten
+DESCRIPTION:Belum ada konten. Buat: npm run new -- <slug>
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Slot kosong: Edukasi konten
+TRIGGER:-PT30M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:2026-12-20-1000-kosong@remotion-sea
+DTSTAMP:20261204T125614Z
+DTSTART:20261220T010000Z
+DURATION:PT15M
+SUMMARY:Slot kosong: Studi kasus
+DESCRIPTION:Belum ada konten. Buat: npm run new -- <slug>
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Slot kosong: Studi kasus
+TRIGGER:-PT30M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:2026-12-21-1900-kosong@remotion-sea
+DTSTAMP:20261204T125614Z
+DTSTART:20261221T100000Z
+DURATION:PT15M
+SUMMARY:Slot kosong: Edukasi konten
+DESCRIPTION:Belum ada konten. Buat: npm run new -- <slug>
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Slot kosong: Edukasi konten
+TRIGGER:-PT30M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:2026-12-23-1200-kosong@remotion-sea
+DTSTAMP:20261204T125614Z
+DTSTART:20261223T030000Z
+DURATION:PT15M
+SUMMARY:Slot kosong: Behind the scenes
+DESCRIPTION:Belum ada konten. Buat: npm run new -- <slug>
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Slot kosong: Behind the scenes
+TRIGGER:-PT30M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:2026-12-25-1900-kosong@remotion-sea
+DTSTAMP:20261204T125614Z
+DTSTART:20261225T100000Z
+DURATION:PT15M
+SUMMARY:Slot kosong: Edukasi konten
+DESCRIPTION:Belum ada konten. Buat: npm run new -- <slug>
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Slot kosong: Edukasi konten
+TRIGGER:-PT30M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:2026-12-27-1000-kosong@remotion-sea
+DTSTAMP:20261204T125614Z
+DTSTART:20261227T010000Z
+DURATION:PT15M
+SUMMARY:Slot kosong: Studi kasus
+DESCRIPTION:Belum ada konten. Buat: npm run new -- <slug>
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Slot kosong: Studi kasus
+TRIGGER:-PT30M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:2026-12-28-1900-kosong@remotion-sea
+DTSTAMP:20261204T125614Z
+DTSTART:20261228T100000Z
+DURATION:PT15M
+SUMMARY:Slot kosong: Edukasi konten
+DESCRIPTION:Belum ada konten. Buat: npm run new -- <slug>
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Slot kosong: Edukasi konten
+TRIGGER:-PT30M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:2026-12-30-1200-kosong@remotion-sea
+DTSTAMP:20261204T125614Z
+DTSTART:20261230T030000Z
+DURATION:PT15M
+SUMMARY:Slot kosong: Behind the scenes
+DESCRIPTION:Belum ada konten. Buat: npm run new -- <slug>
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Slot kosong: Behind the scenes
+TRIGGER:-PT30M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-01-01-1900-kosong@remotion-sea
+DTSTAMP:20261204T125614Z
+DTSTART:20270101T100000Z
+DURATION:PT15M
+SUMMARY:Slot kosong: Edukasi konten
+DESCRIPTION:Belum ada konten. Buat: npm run new -- <slug>
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Slot kosong: Edukasi konten
+TRIGGER:-PT30M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-01-03-1000-kosong@remotion-sea
+DTSTAMP:20261204T125614Z
+DTSTART:20270103T010000Z
+DURATION:PT15M
+SUMMARY:Slot kosong: Studi kasus
+DESCRIPTION:Belum ada konten. Buat: npm run new -- <slug>
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Slot kosong: Studi kasus
+TRIGGER:-PT30M
+END:VALARM
+END:VEVENT
+END:VCALENDAR

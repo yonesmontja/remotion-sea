@@ -1,0 +1,14 @@
+node_modules
+dist
+build
+.DS_Store
+.env
+
+# Hasil render
+out
+
+# Rekaman mentah & footage pribadi: tidak di-commit (repo publik).
+public/media/*
+!public/media/README.md
+*.mov
+*.MOV

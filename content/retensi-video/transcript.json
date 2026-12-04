@@ -1,0 +1,271 @@
+{
+ "source": "faster-whisper small (id) pada edited.mp4",
+ "duration": 28.433333,
+ "words": [
+  {
+   "w": "Kalau",
+   "start": 0.02,
+   "end": 0.56
+  },
+  {
+   "w": "grafik",
+   "start": 0.56,
+   "end": 1.08
+  },
+  {
+   "w": "retensi",
+   "start": 1.08,
+   "end": 1.64
+  },
+  {
+   "w": "videomu",
+   "start": 1.64,
+   "end": 2.06
+  },
+  {
+   "w": "kayak",
+   "start": 2.06,
+   "end": 2.22
+  },
+  {
+   "w": "gini,",
+   "start": 2.22,
+   "end": 2.68
+  },
+  {
+   "w": "ini",
+   "start": 2.9,
+   "end": 3.54
+  },
+  {
+   "w": "cara",
+   "start": 3.85,
+   "end": 4.19
+  },
+  {
+   "w": "paling",
+   "start": 4.19,
+   "end": 4.51
+  },
+  {
+   "w": "gampang",
+   "start": 4.51,
+   "end": 4.87
+  },
+  {
+   "w": "bikin",
+   "start": 4.87,
+   "end": 5.43
+  },
+  {
+   "w": "jadi",
+   "start": 5.43,
+   "end": 5.67
+  },
+  {
+   "w": "kayak",
+   "start": 5.67,
+   "end": 6.47
+  },
+  {
+   "w": "gini.",
+   "start": 6.47,
+   "end": 6.97
+  },
+  {
+   "w": "Selama",
+   "start": 7.57,
+   "end": 8.23
+  },
+  {
+   "w": "ini,",
+   "start": 8.23,
+   "end": 8.53
+  },
+  {
+   "w": "kamu",
+   "start": 8.71,
+   "end": 8.91
+  },
+  {
+   "w": "mungkin",
+   "start": 8.91,
+   "end": 9.21
+  },
+  {
+   "w": "salah",
+   "start": 9.21,
+   "end": 9.51
+  },
+  {
+   "w": "paham.",
+   "start": 9.51,
+   "end": 10.03
+  },
+  {
+   "w": "Awalnya",
+   "start": 10.47,
+   "end": 10.79
+  },
+  {
+   "w": "aman,",
+   "start": 10.79,
+   "end": 11.23
+  },
+  {
+   "w": "kamu",
+   "start": 11.55,
+   "end": 11.65
+  },
+  {
+   "w": "bikin",
+   "start": 11.65,
+   "end": 11.97
+  },
+  {
+   "w": "orang",
+   "start": 11.97,
+   "end": 12.17
+  },
+  {
+   "w": "penasaran,",
+   "start": 12.17,
+   "end": 12.77
+  },
+  {
+   "w": "tapi",
+   "start": 13.13,
+   "end": 13.41
+  },
+  {
+   "w": "begitu",
+   "start": 13.41,
+   "end": 13.83
+  },
+  {
+   "w": "dijawab",
+   "start": 13.83,
+   "end": 14.31
+  },
+  {
+   "w": "mereka",
+   "start": 14.31,
+   "end": 14.63
+  },
+  {
+   "w": "langsung",
+   "start": 14.63,
+   "end": 15.13
+  },
+  {
+   "w": "pergi.",
+   "start": 15.13,
+   "end": 15.63
+  },
+  {
+   "w": "Mulai",
+   "start": 16.25,
+   "end": 16.47
+  },
+  {
+   "w": "dari",
+   "start": 16.47,
+   "end": 16.63
+  },
+  {
+   "w": "hook,",
+   "start": 16.63,
+   "end": 16.91
+  },
+  {
+   "w": "lempar",
+   "start": 17.53,
+   "end": 17.99
+  },
+  {
+   "w": "pertanyaan,",
+   "start": 17.99,
+   "end": 18.57
+  },
+  {
+   "w": "tunda",
+   "start": 18.91,
+   "end": 19.07
+  },
+  {
+   "w": "jawabannya",
+   "start": 19.07,
+   "end": 19.63
+  },
+  {
+   "w": "lalu",
+   "start": 19.63,
+   "end": 20.09
+  },
+  {
+   "w": "rehook",
+   "start": 20.09,
+   "end": 20.49
+  },
+  {
+   "w": "dengan",
+   "start": 20.49,
+   "end": 20.75
+  },
+  {
+   "w": "pertanyaan",
+   "start": 20.75,
+   "end": 21.55
+  },
+  {
+   "w": "kedua.",
+   "start": 21.55,
+   "end": 21.93
+  },
+  {
+   "w": "Baru",
+   "start": 22.37,
+   "end": 22.63
+  },
+  {
+   "w": "di",
+   "start": 22.63,
+   "end": 22.75
+  },
+  {
+   "w": "akhir,",
+   "start": 22.75,
+   "end": 23.03
+  },
+  {
+   "w": "bongkar",
+   "start": 23.53,
+   "end": 23.93
+  },
+  {
+   "w": "payoff-nya,",
+   "start": 23.93,
+   "end": 24.63
+  },
+  {
+   "w": "penonton",
+   "start": 25.21,
+   "end": 25.71
+  },
+  {
+   "w": "bertahan",
+   "start": 26.05,
+   "end": 26.59
+  },
+  {
+   "w": "sampai",
+   "start": 26.59,
+   "end": 27.35
+  },
+  {
+   "w": "habis.",
+   "start": 27.35,
+   "end": 27.87
+  }
+ ]
+}

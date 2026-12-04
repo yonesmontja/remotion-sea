@@ -1,0 +1,12 @@
+{
+  "_catatan": "Isi niche, akun Anda, dan akun kompetitor. Data per posting masuk ke research/data/posts.csv.",
+  "niche": "ISI: mis. edukasi pembuatan konten video untuk UMKM",
+  "audiens": "ISI: siapa yang Anda layani",
+  "akunSaya": [
+    { "platform": "instagram", "handle": "@ISI_AKUN_ANDA" }
+  ],
+  "kompetitor": [
+    { "platform": "instagram", "handle": "@ISI_KOMPETITOR_1", "catatan": "" },
+    { "platform": "tiktok", "handle": "@ISI_KOMPETITOR_2", "catatan": "" }
+  ]
+}

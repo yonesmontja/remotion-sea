@@ -1,0 +1,166 @@
+# remotion-sea: engine produksi konten video
+
+Satu repo untuk seluruh alur konten pendek (Reels, TikTok, Shorts):
+
+**riset kompetitor → naskah → storyboard → render (Remotion) → kalender posting manual → ukur → ulangi.**
+
+Semua video dibangun dengan [Remotion](https://remotion.dev) (React). Setiap konten adalah satu folder di `content/<slug>/` berisi `storyboard.json`. File itu sekaligus menjadi sumber render, dokumen shot list, dan jadwal posting.
+
+---
+
+## 1. Pasang di laptop (sekali saja)
+
+Yang dibutuhkan:
+
+- [Node.js](https://nodejs.org) 22 LTS
+- [Git](https://git-scm.com)
+- Opsional untuk transkripsi: Python 3.10+ dan `pip install faster-whisper`
+
+```bash
+git clone https://github.com/yonesmontja/remotion-sea.git
+```
+
+```bash
+cd remotion-sea
+```
+
+```bash
+npm install
+```
+
+Footage **tidak** ikut di repo karena repo ini publik. Salin rekaman ke folder sesuai path `video` di storyboard, contohnya:
+
+```
+public/media/retensi-video/edited.mp4
+```
+
+## 2. Atur animasi secara interaktif (Remotion Studio)
+
+```bash
+npm run dev
+```
+
+Browser terbuka di `http://localhost:3000`. Di sana Anda bisa:
+
+- memutar dan menggeser timeline frame per frame;
+- mengubah props di **panel kanan** (warna, waktu adegan, teks, label segmen) dan langsung melihat hasilnya;
+- mengedit `content/<slug>/storyboard.json` atau kode di `src/`. Studio memuat ulang otomatis.
+
+Perubahan props di panel kanan bersifat sementara. Supaya permanen, salin nilainya ke `storyboard.json`.
+
+## 3. Alur produksi satu konten
+
+| Langkah | Perintah | Hasil |
+|---|---|---|
+| 1. Buat konten baru | `npm run new -- tips-hook "3 hook yang bikin orang berhenti scroll"` | `content/tips-hook/` (storyboard, naskah, transkrip contoh) |
+| 2. Tulis naskah | edit `content/tips-hook/naskah.md` | naskah Hook → Pertanyaan → Rehook → Payoff → CTA |
+| 3. Rekam & rapikan | rekam di HP, potong jeda (mis. skill `video-editing-skill`) | `public/media/tips-hook/edited.mp4` |
+| 4. Transkripsi kata per kata | `python tools/transcribe.py tips-hook` | `content/tips-hook/transcript.json` |
+| 5. Susun adegan | edit `storyboard.json`, cek di `npm run dev` | adegan, layout, teks di layar |
+| 6. Dokumen storyboard | `npm run storyboard -- tips-hook` | `content/tips-hook/storyboard.md` (shot list + VO + rencana posting) |
+| 7. Cek frame kunci | `npm run render -- tips-hook --keys` | `out/tips-hook/kunci-*.png` |
+| 8. Render final | `npm run render -- tips-hook` | `out/tips-hook.mp4` (1080×1920, 30 fps, audio) |
+| 9. Jadwalkan | `npm run calendar` | `plan/kalender-<tgl>.md/.csv/.ics` |
+| 10. Posting manual & ukur | isi `research/data/posts.csv`, `npm run research` | laporan gap & ide konten berikutnya |
+
+### Template
+
+| `template` | Untuk apa |
+|---|---|
+| `retensi` | Reel "Retensi Video": wajah + kartu grafik, grafik anjlok, timeline Hook/Pertanyaan/Rehook, payoff. Semua parameter ada di blok `retensi` pada storyboard. |
+| `storyboard` | Mesin generik. Tiap adegan memilih `layout`: `face` (wajah layar penuh + kata penekanan), `split` (atas grafis, bawah wajah), `title`, `bullets` (item muncul sesuai detik ucapan), `stat` (angka menghitung naik), `cta`, `broll`. |
+
+Teks per kata otomatis diambil dari `transcript.json`: satu kata sekaligus, Inter 900, dengan efek pop.
+
+### Bagian penting `storyboard.json`
+
+```jsonc
+{
+  "slug": "tips-hook",
+  "template": "storyboard",
+  "video": "media/tips-hook/edited.mp4",   // talking-head + sumber audio
+  "style": { "accent": "#fcd34d", "dark": "#0e0e12", "grid": "#f4f3ef", "text": "#ffffff", "flash": true, "faceTop": 420 },
+  "replace": { "payoffnya": "payoff-nya" }, // koreksi ejaan saat transkripsi
+  "scenes": [
+    { "id": "S1", "start": 0, "end": 3.2, "layout": "face", "beat": "Hook",
+      "shot": "MCU tatap kamera", "visual": "kata 'salah' pop", "emphasis": { "word": "salah", "at": 2.4 } },
+    { "id": "S2", "start": 3.2, "end": 9, "layout": "split", "title": "Coba ini:",
+      "items": [{ "text": "Lempar pertanyaan", "at": 4.1 }, { "text": "Tunda jawaban", "at": 6.0, "color": "#60a5fa" }] }
+  ],
+  "post": {
+    "status": "ide | produksi | siap-render | siap-posting | terposting",
+    "pillar": "Edukasi konten", "platforms": ["instagram", "tiktok"],
+    "hook": "…", "caption": "…", "hashtags": ["#…"], "cta": "…", "cover": "…",
+    "schedule": { "date": "2026-12-14", "time": "19:00" }   // opsional: kunci tanggal
+  }
+}
+```
+
+## 4. Kalender posting (manual)
+
+Atur ritme di `plan/kalender.json`: tanggal mulai, jumlah minggu, zona waktu, porsi pilar, dan slot mingguan (hari, jam, platform, pilar).
+
+```bash
+npm run calendar -- --mulai 2027-01-04 --minggu 8
+```
+
+Hasilnya:
+
+- **`.md`**: checklist per slot, lengkap dengan caption dan hashtag yang siap disalin.
+- **`.csv`**: untuk Google Sheets atau Excel.
+- **`.ics`**: impor ke Google Calendar (Setelan → Impor) supaya ada pengingat 30 menit sebelum jam posting.
+
+Konten dipilih berurutan menurut status (`siap-posting` → `siap-render` → `produksi` → `ide`), lalu dicocokkan dengan pilar slot. Slot yang belum terisi ditandai **KOSONG** sebagai tugas produksi. Setelah video tayang, ubah `post.status` menjadi `terposting`.
+
+## 5. Riset kompetitor niche
+
+1. Isi `research/kompetitor.json`: niche, audiens, akun Anda, dan akun kompetitor.
+2. Kumpulkan data per posting ke `research/data/posts.csv`, dengan kolom sama seperti `posts.contoh.csv`. Cara mengumpulkannya ada di [`research/README.md`](research/README.md).
+3. Jalankan analisis:
+
+```bash
+npm run research
+```
+
+Hasilnya `research/laporan-<tanggal>.md`, berisi:
+
+- **Realita:** profil tiap akun (frekuensi, median tayangan, ER, share+save rate, durasi, format, hari terbaik).
+- **Gap analysis:** Anda vs median kompetitor, pola hook, dan topik.
+- **Problem statement**, **WWW** (target 30 hari), **Rekomendasi** + TDU.
+- **Ide konten dari gap**, siap dibuat dengan `npm run new`.
+
+Contoh format laporan (data fiktif): [`research/contoh-laporan.md`](research/contoh-laporan.md).
+
+## 6. Peta ke kerangka strategis (RIM → Success plan)
+
+| Kerangka | Di engine ini |
+|---|---|
+| **R**ealita | `npm run research` bagian 1: data akun Anda dan kompetitor |
+| **I**majinasi | Ide konten dari gap + `npm run new` |
+| **M**akna | `post.pillar` + porsi pilar di `plan/kalender.json` |
+| F3 (Form Follows Function) | `scenes[].beat` (fungsi) menentukan `layout` (bentuk) |
+| Gap analysis / Probstat / WWW | laporan riset bagian 2–4 |
+| Solusi & rekomendasi | laporan riset bagian 5 + template video |
+| Roadmap & program | `plan/kalender-*.md` (periode, slot, pilar) |
+| TDU (Test dan Ukur) | data `posts.csv` diperbarui tiap minggu, lalu `npm run research` ulang |
+| Success plan 4W1H | storyboard.md (what/how), kalender (when/where), `post.platforms` (where), pilar (why) |
+
+## Struktur repo
+
+```
+content/<slug>/          storyboard.json, transcript.json, naskah.md, storyboard.md
+content/_template/       titik awal konten baru (composition "template")
+src/engine/              komponen animasi bersama (grafik, grid, teks per kata, thumbnail)
+src/templates/retensi/   template reel retensi
+src/templates/storyboard/ mesin storyboard generik + skema zod
+tools/                   new, transcribe, storyboard, render, calendar, research
+plan/                    konfigurasi & hasil kalender
+research/                konfigurasi, data, laporan riset
+public/media/            footage lokal (tidak di-commit)
+out/                     hasil render (tidak di-commit)
+```
+
+## Catatan
+
+- Di mesin yang tidak bisa mengunduh Chrome (mis. container cloud), set `REMOTION_BROWSER=/path/ke/chrome-headless-shell`.
+- Lisensi Remotion: gratis untuk individu dan perusahaan kecil. Lihat [remotion.dev/license](https://remotion.dev/license).
