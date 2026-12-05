@@ -8,6 +8,7 @@ import path from "node:path";
 import { spawn, execFile } from "node:child_process";
 import { STUDIO_FILE, generate, listSlugs, pull, root, sync } from "./studio-sync.mjs";
 import { analyze, detectRaw, needsAnalysis, recompute } from "./potong.mjs";
+import { startApp } from "./app-server.mjs";
 
 const stamp = () => new Date().toLocaleTimeString("id-ID", { hour12: false });
 const log = (m) => console.log(`[${stamp()}] ${m}`);
@@ -105,6 +106,8 @@ async function potongTick() {
     return;
   }
 }
+
+startApp(Number(process.env.APP_PORT ?? 3124), log);
 
 const studio = spawn("npx", ["remotion", "studio", ...process.argv.slice(2)], { cwd: root, stdio: "inherit" });
 studio.on("exit", (code) => process.exit(code ?? 0));

@@ -1,4 +1,4 @@
-# Jalankan:  docker compose up -d        lalu buka http://localhost:3123
+# Jalankan:  docker compose up -d        lalu buka http://localhost:3124 (aplikasi) · http://localhost:3123 (Studio)
 # Perintah:  docker compose exec studio npm run render -- retensi-video
 name: remotion-sea
 
@@ -10,7 +10,8 @@ services:
     init: true
     restart: unless-stopped   # hidup lagi sendiri kalau Studio berhenti
     ports:
-      - "3123:3123"          # ganti angka kiri kalau port 3123 sudah dipakai aplikasi lain
+      - "3124:3124"          # aplikasi pemandu produksi (mulai dari sini)
+      - "3123:3123"          # Remotion Studio. Ganti angka kiri kalau port sudah dipakai aplikasi lain
     volumes:
       - .:/app                         # kode & konten dari laptop (edit di VS Code, Studio reload otomatis)
       - node_modules:/app/node_modules # dependensi Linux tetap di dalam container

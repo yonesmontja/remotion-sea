@@ -28,6 +28,7 @@
   "scripts": {
     "sync": "node --no-warnings tools/sync-content.mjs",
     "dev": "node --no-warnings tools/dev.mjs",
+    "app": "node --no-warnings tools/app-server.mjs",
     "new": "node --no-warnings tools/new-content.mjs",
     "storyboard": "node --no-warnings tools/storyboard.mjs",
     "render": "node --no-warnings tools/render.mjs",

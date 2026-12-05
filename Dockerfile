@@ -38,5 +38,5 @@ RUN npm ci
 RUN if [ "$SKIP_BROWSER_DOWNLOAD" != "true" ]; then npx remotion browser ensure; fi
 COPY . .
 
-EXPOSE 3123
+EXPOSE 3123 3124
 CMD ["npm", "run", "dev", "--", "--port=3123", "--ipv4", "--no-open"]

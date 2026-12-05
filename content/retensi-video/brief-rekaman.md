@@ -32,13 +32,14 @@ Ucapkan kata-kata dalam naskah persis seperti tertulis. Animasi menempel pada ka
 
 ## Checklist teknis
 
-- [ ] HP tegak (vertikal), resolusi 1080×1920, **30 fps**
+- [ ] HP tegak (vertikal), resolusi 1080×1920, 30 fps
 - [ ] Kamera setinggi mata, mata di ±1/3 atas layar, sisakan ruang kepala
 - [ ] Cahaya dari depan/samping (jendela), bukan dari belakang
 - [ ] Mode pesawat / notifikasi mati
-- [ ] Rekam 2 dtk hening di awal (untuk denoise)
-- [ ] Rekam naskah utuh sekali jalan; kalau salah, ulangi kalimat itu dari awal kalimat (take terakhir yang dipakai otomatis)
+- [ ] Rekam 2 dtk hening di awal
+- [ ] Rekam naskah utuh sekali jalan; kalau salah, ulangi kalimat itu DARI AWAL KALIMAT (take terakhir dipakai otomatis)
 - [ ] Bicara di tempo ±112 kata/menit (sedikit lebih cepat dari ngobrol biasa)
+- [ ] Ucapkan kata-kata naskah persis; animasi menempel pada kata pemicu
 
 ## Setelah rekam (tanpa edit manual)
 
