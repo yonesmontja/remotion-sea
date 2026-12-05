@@ -217,6 +217,8 @@ const handlers = async (req, res, url) => {
   if (parts[1] === "info")
     return send(res, 200, {
       studioPort: Number(process.env.STUDIO_PORT ?? 3123),
+      // Alamat Studio dari luar (mis. https://studio.saprapor.com). Kosong = host yang sama, port 3123.
+      studioUrl: process.env.STUDIO_PUBLIC_URL || null,
       status: STATUS,
       httpsPort: httpsReady ? HTTPS_PORT : null,
       // Di dalam Docker IP container tidak berguna untuk HP; pengguna mengisi IP laptop sendiri.
@@ -278,14 +280,25 @@ const handlers = async (req, res, url) => {
       fs.mkdirSync(dir, { recursive: true });
       const sb0 = readSb(slug);
       if (sb0.video && name === path.basename(sb0.video)) return send(res, 400, { error: `Nama "${name}" dipakai untuk video final. Ganti nama file.` });
-      const tmp = path.join(dir, `.${name}.unggah`);
+      // Unggah per potongan (id + offset): lolos batas 100 MB per request di Cloudflare Tunnel,
+      // dan bisa dilanjutkan kalau koneksi putus. Tanpa id = satu request utuh (cara lama).
+      const id = (url.searchParams.get("id") ?? "").replace(/[^\w-]/g, "").slice(0, 40);
+      const offset = Number(url.searchParams.get("offset") ?? 0);
+      const done = !id || url.searchParams.get("selesai") === "1";
+      const tmp = path.join(dir, `.${id || name}.unggah`);
+      if (id) {
+        const have = exists(tmp) ? fs.statSync(tmp).size : 0;
+        if (offset === 0 && have) fs.rmSync(tmp);
+        else if (offset !== have) return send(res, 409, { error: "Posisi unggah tidak cocok", size: have });
+      }
       await new Promise((resolve, reject) => {
-        const ws = fs.createWriteStream(tmp);
+        const ws = fs.createWriteStream(tmp, { flags: id ? "a" : "w" });
         req.pipe(ws);
         ws.on("finish", resolve);
         ws.on("error", reject);
         req.on("aborted", () => reject(new Error("Unggah dibatalkan")));
       });
+      if (!done) return send(res, 200, { ok: true, size: fs.statSync(tmp).size });
       if (url.searchParams.get("dariBrowser") === "1") {
         const fixed = path.join(dir, `.${name}.rapi${path.extname(name)}`);
         if (await remux(tmp, fixed)) {

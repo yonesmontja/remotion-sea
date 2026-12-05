@@ -31,7 +31,58 @@ const api = async (path, opts = {}) => {
   if (!res.ok) throw new Error(data.error ?? `HTTP ${res.status}`);
   return data;
 };
-const studioUrl = (id) => `${location.protocol}//${location.hostname}:${INFO.studioPort}/${id}`;
+const studioUrl = (id) => (INFO.studioUrl ? `${INFO.studioUrl.replace(/\/+$/, "")}/${id}` : `${location.protocol}//${location.hostname}:${INFO.studioPort}/${id}`);
+
+/**
+ * Unggah video per potongan 20 MB (batas Cloudflare 100 MB per request; juga lebih tahan koneksi putus).
+ * Setiap potongan dicoba ulang sampai 4 kali. onProgress(0..1).
+ */
+const uploadVideo = async (slug, blob, name, { dariBrowser = false, onProgress = () => {} } = {}) => {
+  const CHUNK = 20 * 1024 * 1024;
+  const id = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+  const base = `/api/konten/${slug}/upload?nama=${encodeURIComponent(name)}&id=${id}${dariBrowser ? "&dariBrowser=1" : ""}`;
+  const send1 = (offset, part, last) =>
+    new Promise((resolve, reject) => {
+      const x = new XMLHttpRequest();
+      x.open("POST", `${base}&offset=${offset}${last ? "&selesai=1" : ""}`);
+      x.upload.onprogress = (e) => onProgress(Math.min(1, (offset + e.loaded) / blob.size));
+      x.onload = () => {
+        let data = {};
+        try {
+          data = JSON.parse(x.responseText || "{}");
+        } catch {}
+        if (x.status === 409) return resolve({ resync: data.size ?? 0 });
+        if (x.status >= 300) return reject(Object.assign(new Error(data.error ?? `Unggah gagal (HTTP ${x.status})`), { fatal: x.status < 500 }));
+        resolve(data);
+      };
+      x.onerror = () => reject(new Error("Koneksi terputus"));
+      x.send(part);
+    });
+  let offset = 0;
+  for (;;) {
+    const end = Math.min(blob.size, offset + CHUNK);
+    const last = end >= blob.size;
+    let r, err;
+    for (let attempt = 0; attempt < 5; attempt++) {
+      try {
+        r = await send1(offset, blob.slice(offset, end), last);
+        err = null;
+        break;
+      } catch (e) {
+        err = e;
+        if (e.fatal) break;
+        await new Promise((ok) => setTimeout(ok, 1500 * (attempt + 1)));
+      }
+    }
+    if (err) throw err;
+    if (r.resync !== undefined) {
+      offset = r.resync;
+      continue;
+    }
+    if (last) return r;
+    offset = end;
+  }
+};
 
 const STATUS_LABEL = {
   ide: "Ide",
@@ -439,11 +490,13 @@ PAGES.brief = async (el) => {
 // ---------- 3. REKAM & UNGGAH
 const phoneUrl = (slug) => {
   const ip = INFO.hostIp || INFO.ips?.[0] || localStorage.getItem("ipLaptop") || "";
+  // Dibuka lewat domain HTTPS (mis. Cloudflare Tunnel): tautan yang sama langsung bisa dipakai di HP.
+  if (location.protocol === "https:") return `${location.origin}/#/rec/${slug}`;
   return ip && INFO.httpsPort ? `https://${ip}:${INFO.httpsPort}/#/rec/${slug}` : "";
 };
 PAGES.rekam = async (el) => {
   const cur = K.sb.potong?.sumber;
-  const needIp = !INFO.hostIp && !INFO.ips?.length;
+  const needIp = location.protocol !== "https:" && !INFO.hostIp && !INFO.ips?.length;
   el.innerHTML = `
     <div class="grid2">
       <div class="stack">
@@ -456,7 +509,13 @@ PAGES.rekam = async (el) => {
           <div class="phone">
             <b>Rekam pakai kamera HP</b> (lebih bagus dari webcam laptop)
             ${
-              INFO.httpsPort
+              location.protocol === "https:" && location.port !== String(INFO.httpsPort)
+                ? `<ol class="small">
+              <li>Kirim tautan ini ke HP (mis. WhatsApp ke diri sendiri). Bisa dibuka dari mana saja, tidak harus satu Wi-Fi:
+                <div class="row" style="margin-top:6px"><code id="purl">${esc(phoneUrl(K.slug))}</code><button class="btn" id="cpy">Salin</button></div></li>
+              <li>Izinkan kamera &amp; mikrofon, lalu rekam.</li>
+            </ol>`
+                : INFO.httpsPort
                 ? `<ol class="small">
               ${needIp ? `<li>Isi IP laptop: <input type="text" id="ip" placeholder="mis. 192.168.1.7" value="${esc(localStorage.getItem("ipLaptop") ?? "")}" style="width:170px;padding:5px 8px" /> <span class="muted">(Windows: Pengaturan → Wi-Fi → Properti → IPv4)</span></li>` : ""}
               <li>Kirim tautan ini ke HP (mis. WhatsApp ke diri sendiri), buka di Chrome/Safari HP yang satu Wi-Fi dengan laptop:
@@ -522,20 +581,17 @@ PAGES.rekam = async (el) => {
     if (!/^video\//.test(file.type) && !/\.(mp4|mov|m4v|webm|mkv)$/i.test(file.name)) return toast("Pilih file video");
     $("#prog").hidden = false;
     $("#pname").textContent = `${file.name} (${(file.size / 1e6).toFixed(0)} MB)`;
-    const x = new XMLHttpRequest();
-    x.open("POST", `/api/konten/${K.slug}/upload?nama=${encodeURIComponent(file.name)}`);
-    x.upload.onprogress = (e) => {
-      const p = Math.round((e.loaded / e.total) * 100);
+    const setP = (f) => {
+      const p = Math.round(f * 100);
       $("#pbar").style.width = p + "%";
-      $("#ppct").textContent = p + "%";
+      $("#ppct").textContent = p < 100 ? p + "%" : "menyimpan…";
     };
-    x.onload = () => {
-      if (x.status >= 300) return toast(JSON.parse(x.responseText || "{}").error ?? "Unggah gagal");
-      toast("Rekaman terunggah. Menganalisis…");
-      location.hash = `#/k/${K.slug}/potong`;
-    };
-    x.onerror = () => toast("Unggah gagal. Cek koneksi ke laptop.");
-    x.send(file);
+    uploadVideo(K.slug, file, file.name, { onProgress: setP })
+      .then(() => {
+        toast("Rekaman terunggah. Menganalisis…");
+        location.hash = `#/k/${K.slug}/potong`;
+      })
+      .catch((e) => toast(`${e.message}. Coba lagi.`));
   };
 };
 

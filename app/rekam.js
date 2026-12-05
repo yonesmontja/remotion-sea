@@ -254,29 +254,24 @@ const recorder = async (slug) => {
     const name = $("#rv").dataset.name;
     $("#up").hidden = false;
     $("#acts").hidden = true;
-    const x = new XMLHttpRequest();
-    x.open("POST", `/api/konten/${slug}/upload?nama=${encodeURIComponent(name)}&dariBrowser=1`);
-    x.upload.onprogress = (e) => {
-      const p = Math.round((e.loaded / e.total) * 100);
-      $("#ub").style.width = p + "%";
-      $("#ut").textContent = p < 100 ? `Mengunggah… ${p}%` : "Merapikan file rekaman…";
-    };
-    x.onload = () => {
-      if (x.status >= 300) {
+    uploadVideo(slug, blob, name, {
+      dariBrowser: true,
+      onProgress: (f) => {
+        const p = Math.round(f * 100);
+        $("#ub").style.width = p + "%";
+        $("#ut").textContent = p < 100 ? `Mengunggah… ${p}%` : "Merapikan file rekaman…";
+      },
+    })
+      .then(() => {
+        uploaded = true;
+        toast("Rekaman masuk. Menganalisis potongan…");
+        location.hash = `#/k/${slug}/potong`;
+      })
+      .catch((e) => {
         $("#acts").hidden = false;
         $("#up").hidden = true;
-        return toast(JSON.parse(x.responseText || "{}").error ?? "Unggah gagal");
-      }
-      uploaded = true;
-      toast("Rekaman masuk. Menganalisis potongan…");
-      location.hash = `#/k/${slug}/potong`;
-    };
-    x.onerror = () => {
-      $("#acts").hidden = false;
-      $("#up").hidden = true;
-      toast("Unggah gagal. Cek Wi-Fi ke laptop, lalu coba lagi. Rekaman masih ada; bisa juga disimpan ke perangkat dulu.");
-    };
-    x.send(blob);
+        toast(`${e.message}. Rekaman masih ada: coba lagi, atau simpan ke perangkat dulu.`);
+      });
   };
 
   // ---------- tombol

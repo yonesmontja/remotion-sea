@@ -111,6 +111,18 @@ Semua isian tersimpan otomatis ke `content/<slug>/storyboard.json`, sama dengan 
 
 > **Merekam dengan kamera HP.** Browser hanya mengizinkan kamera lewat HTTPS, jadi aplikasi juga tersedia di **https://IP-laptop:3443** (sertifikat dibuat otomatis di `.cert/`, tidak di-commit). Langkah: HP dan laptop di Wi-Fi yang sama → buka langkah 3 di laptop, isi IP laptop (Pengaturan Windows → Wi-Fi → Properti → IPv4), salin tautan, kirim ke HP → di HP muncul peringatan "koneksi tidak privat": ketuk **Lanjutan → Lanjutkan** (sekali saja, wajar karena sertifikatnya buatan laptop sendiri) → izinkan kamera & mikrofon. Kalau tidak terbuka, izinkan Docker Desktop di Windows Firewall untuk jaringan privat. Dari laptop, webcam langsung bisa dipakai lewat http://localhost:3124.
 
+### Akses publik lewat Cloudflare Tunnel (opsional)
+
+Supaya aplikasi bisa dibuka dari mana saja (mis. `https://konten.domainanda.com`), termasuk merekam dari HP memakai data seluler tanpa peringatan sertifikat:
+
+1. **Tambah rute di tunnel yang sudah ada.** Zero Trust → Networks → Tunnels → pilih tunnel → Edit → tab *Public hostname* / *Published application routes* → Add:
+   - `konten` . `domainanda.com` → Type **HTTP**, URL **`host.docker.internal:3124`** (kalau cloudflared jalan di container Docker lain). Kalau cloudflared terpasang langsung di Windows, pakai `localhost:3124`.
+   - Opsional, untuk Studio: `studio` . `domainanda.com` → HTTP `host.docker.internal:3123`. Lalu isi `STUDIO_PUBLIC_URL=https://studio.domainanda.com` di `docker-compose.yml` dan jalankan `docker compose up -d`.
+2. **Wajib: kunci dengan Cloudflare Access.** Aplikasi ini tidak punya login. Tanpa Access, siapa pun yang tahu alamatnya bisa mengubah naskah, mengunggah, dan merender. Zero Trust → Access → Applications → Add → *Self-hosted* → isi hostname `konten` (dan `studio`) → policy **Allow**, *Include* → *Emails* → email Anda → metode login **One-time PIN**.
+3. Buka `https://konten.domainanda.com` → masukkan kode PIN dari email → selesai.
+
+Catatan: laptop dan Docker harus menyala. Unggahan dipecah per 20 MB (batas Cloudflare 100 MB per request) dan dicoba ulang otomatis kalau koneksi putus. Kecepatan unggah mengikuti kecepatan upload internet laptop.
+
 ## 2b. Kerja penuh di Studio (tanpa VS Code)
 
 Semua isi konten bisa diubah **dan disimpan** langsung di Remotion Studio (browser). VS Code tidak wajib.

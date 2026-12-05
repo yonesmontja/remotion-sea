@@ -20,6 +20,7 @@ services:
     environment:
       - WATCHPACK_POLLING=true
       # - HOST_IP=192.168.1.7   # opsional: IP laptop di Wi-Fi, supaya tautan rekam HP langsung jadi
+      # - STUDIO_PUBLIC_URL=https://studio.domainanda.com   # kalau Studio dibuka lewat Cloudflare Tunnel
 
 volumes:
   node_modules:
