@@ -30,7 +30,7 @@ docker compose up -d --build
 
 Build pertama memakan ±5–10 menit (mengunduh Chrome headless, Node, dan faster-whisper). Setelah itu buka **http://localhost:3124** (aplikasi pemandu). Studio ada di **http://localhost:3123**.
 
-- Container ini terpisah dari aplikasi Docker Anda yang lain: proyek `remotion-sea`, container `remotion-sea-studio`, port **3124** (aplikasi) dan **3123** (Studio). Kalau port sudah dipakai, ubah angka kiri di `docker-compose.yml` (mis. `"3200:3123"`).
+- Container ini terpisah dari aplikasi Docker Anda yang lain: proyek `remotion-sea`, container `remotion-sea-studio`, port **3124** (aplikasi), **3443** (aplikasi HTTPS untuk rekam dari HP) dan **3123** (Studio). Kalau port sudah dipakai, ubah angka kiri di `docker-compose.yml` (mis. `"3200:3123"`).
 - Folder repo di-mount ke container. Edit di aplikasi (bagian 2), di Studio (bagian 2b), atau di VS Code; keduanya tersinkron otomatis.
 
 Menjalankan perintah engine di dalam container:
@@ -101,7 +101,7 @@ Buka **http://localhost:3124**. Halaman awal menampilkan papan konten (Naskah �
 |---|---|---|
 | 1. Naskah | Tulis **persis kalimat yang akan diucapkan**, satu baris per kalimat (Hook, Masalah, Solusi, Payoff, CTA). Tiap baris menampilkan jumlah kata, perkiraan detik, dan peringatan (hook > 3 dtk, kalimat terlalu panjang, teks contoh belum diganti). Tempo bicara bisa diatur. | Naskah final, status **Siap rekam** |
 | 2. Brief rekaman | Daftar take: kalimat yang diucapkan, arahan gaya, **wajah tampil atau suara saja**, durasi, dan **kata pemicu animasi** (berwarna, harus diucapkan persis). Ada juga persiapan (lokasi, framing, pakaian, audio) dan checklist. Bisa dicetak atau disimpan sebagai PDF. | Perekam tahu footage seperti apa yang dibuat |
-| 3. Rekam & unggah | **Teleprompter** layar penuh: gulir otomatis sesuai tempo, hitung mundur 3-2-1, ukuran huruf, mode cermin. Buka di HP lewat `http://<IP-laptop>:3124/#/tp/<slug>`. Setelah merekam, seret file video ke halaman ini. | Rekaman mentah masuk, analisis berjalan otomatis |
+| 3. Rekam & unggah | **Kamera + teleprompter dalam satu layar**: kamera tampil penuh, naskah bergulir di atas dekat lensa (mata tetap terlihat menatap kamera), hitung mundur 3-2-1, tombol **↺ Ulangi kalimat** saat salah ucap (tanpa berhenti merekam), ketuk teks untuk jeda gulungan, atur kecepatan & ukuran huruf, ganti kamera depan/belakang, level suara. Selesai → tonton ulang → **Pakai & unggah** (atau simpan ke perangkat). Bisa juga unggah file dari aplikasi kamera biasa. | Rekaman mentah masuk, analisis potong berjalan otomatis |
 | 4. Cek potongan | Daftar bagian rekaman (take ulang merah, "eee"/di luar naskah kuning). Centang yang dipakai, ▶ untuk mendengar, **Putar hasil potong** untuk pratinjau. Aturan (jeda, eee, take terakhir, zoom) bisa diubah. | Potongan non-destruktif, rekaman asli tidak diubah |
 | 5. Animasi | Adegan disusun **otomatis dari naskah**: tiap kalimat jadi satu adegan yang mulai saat kata pertamanya diucapkan. **Buka di Studio** untuk merapikan teks, warna, dan waktu. | Animasi menempel ke ucapan |
 | 6. Render | Satu klik, dengan progres. Tanpa rekaman hasilnya animatik; dengan rekaman hasilnya video final. | `out/<slug>.mp4`, bisa diputar dan diunduh |
@@ -109,7 +109,7 @@ Buka **http://localhost:3124**. Halaman awal menampilkan papan konten (Naskah �
 
 Semua isian tersimpan otomatis ke `content/<slug>/storyboard.json`, sama dengan yang dipakai Studio, jadi aplikasi dan Studio selalu sinkron. Kalau adegan sudah dirapikan di Studio, matikan **Susun ulang otomatis** di langkah Animasi supaya perubahan naskah tidak menimpanya.
 
-> Membuka teleprompter atau aplikasi dari HP: HP dan laptop harus di Wi-Fi yang sama. IP laptop ada di Pengaturan Windows → Wi-Fi → Properti (IPv4). Kalau tidak terbuka, izinkan Docker Desktop di Windows Firewall.
+> **Merekam dengan kamera HP.** Browser hanya mengizinkan kamera lewat HTTPS, jadi aplikasi juga tersedia di **https://IP-laptop:3443** (sertifikat dibuat otomatis di `.cert/`, tidak di-commit). Langkah: HP dan laptop di Wi-Fi yang sama → buka langkah 3 di laptop, isi IP laptop (Pengaturan Windows → Wi-Fi → Properti → IPv4), salin tautan, kirim ke HP → di HP muncul peringatan "koneksi tidak privat": ketuk **Lanjutan → Lanjutkan** (sekali saja, wajar karena sertifikatnya buatan laptop sendiri) → izinkan kamera & mikrofon. Kalau tidak terbuka, izinkan Docker Desktop di Windows Firewall untuk jaringan privat. Dari laptop, webcam langsung bisa dipakai lewat http://localhost:3124.
 
 ## 2b. Kerja penuh di Studio (tanpa VS Code)
 
@@ -302,7 +302,7 @@ src/engine/concept.ts    estimasi waktu dari naskah + jangkar "@kata"
 src/studio/              form Studio (skema), komponen pembungkus, file komposisi hasil generate
 tools/studio-sync.mjs    sinkronisasi dua arah Studio ⇄ storyboard.json
 tools/potong.mjs         potong otomatis rekaman mentah (take ulang, eee, jeda)
-app/                     aplikasi pemandu produksi (HTML/CSS/JS tanpa framework, port 3124)
+app/                     aplikasi pemandu produksi (HTML/CSS/JS tanpa framework, port 3124/3443); rekam.js = perekam kamera + teleprompter
 tools/app-server.mjs     server aplikasi + API (konten, unggah, render, kalender)
 tools/brief-data.mjs     data brief rekaman (dipakai aplikasi & brief.mjs)
 tools/scenes.mjs         susun adegan otomatis dari naskah

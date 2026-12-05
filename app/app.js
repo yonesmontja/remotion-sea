@@ -423,7 +423,7 @@ PAGES.brief = async (el) => {
       </div>
       <div class="row between noprint">
         <button class="btn" onclick="print()">🖨 Cetak / simpan PDF</button>
-        <div class="row"><a class="btn accent" href="#/tp/${K.slug}" >📜 Buka teleprompter</a>${nextBtn("rekam", "Sudah siap, rekam & unggah")}</div>
+        <div class="row"><a class="btn accent" href="#/rec/${K.slug}">🎥 Rekam (kamera + teleprompter)</a>${nextBtn("rekam", "Sudah siap, rekam & unggah")}</div>
       </div>
     </div>`;
   $$("[data-r]", el).forEach((i) => (i.oninput = () => save({ rekaman: { ...(K.sb.rekaman ?? {}), [i.dataset.r]: i.value } })));
@@ -437,34 +437,77 @@ PAGES.brief = async (el) => {
 };
 
 // ---------- 3. REKAM & UNGGAH
+const phoneUrl = (slug) => {
+  const ip = INFO.hostIp || INFO.ips?.[0] || localStorage.getItem("ipLaptop") || "";
+  return ip && INFO.httpsPort ? `https://${ip}:${INFO.httpsPort}/#/rec/${slug}` : "";
+};
 PAGES.rekam = async (el) => {
-  const tpUrl = `${location.protocol}//<IP-laptop>:${location.port || 80}/#/tp/${K.slug}`;
   const cur = K.sb.potong?.sumber;
+  const needIp = !INFO.hostIp && !INFO.ips?.length;
   el.innerHTML = `
     <div class="grid2">
       <div class="stack">
+        <div class="card stack recstart">
+          <h2>🎥 Rekam di sini: kamera + teleprompter</h2>
+          <p class="muted small">Kamera dan naskah tampil di satu layar. Teks berjalan di dekat lensa supaya mata tetap terlihat menatap kamera. Selesai merekam, tinggal tekan <b>Pakai &amp; unggah</b>: rekaman langsung masuk dan dipotong otomatis.</p>
+          <div class="row">
+            <a class="btn primary big" href="#/rec/${K.slug}">● Rekam dengan kamera perangkat ini</a>
+          </div>
+          <div class="phone">
+            <b>Rekam pakai kamera HP</b> (lebih bagus dari webcam laptop)
+            ${
+              INFO.httpsPort
+                ? `<ol class="small">
+              ${needIp ? `<li>Isi IP laptop: <input type="text" id="ip" placeholder="mis. 192.168.1.7" value="${esc(localStorage.getItem("ipLaptop") ?? "")}" style="width:170px;padding:5px 8px" /> <span class="muted">(Windows: Pengaturan → Wi-Fi → Properti → IPv4)</span></li>` : ""}
+              <li>Kirim tautan ini ke HP (mis. WhatsApp ke diri sendiri), buka di Chrome/Safari HP yang satu Wi-Fi dengan laptop:
+                <div class="row" style="margin-top:6px"><code id="purl">${esc(phoneUrl(K.slug) || "isi IP laptop dulu")}</code><button class="btn" id="cpy">Salin</button></div></li>
+              <li>Muncul peringatan “koneksi tidak aman/privat”: ketuk <b>Lanjutan → Lanjutkan ke situs</b>. Ini wajar: sertifikatnya buatan laptop Anda sendiri, cukup sekali.</li>
+              <li>Izinkan kamera &amp; mikrofon, lalu rekam.</li>
+            </ol>
+            <p class="small muted">Tidak terbuka? Izinkan Docker Desktop di Windows Firewall (jaringan privat), dan pastikan HP tidak memakai data seluler.</p>`
+                : `<p class="small muted">HTTPS belum aktif, jadi kamera HP tidak bisa dipakai lewat Wi-Fi. Jalankan <code>docker compose up -d --build</code> agar HTTPS (port 3443) aktif.</p>`
+            }
+          </div>
+        </div>
         <div class="card stack">
-          <h2>Unggah rekaman</h2>
-          <p class="muted small">Rekaman langsung dari HP, <b>tanpa diedit</b>. Take yang diulang, "eee", dan jeda panjang dipotong otomatis di langkah berikutnya.</p>
+          <h3>Atau unggah file rekaman</h3>
+          <p class="muted small">Sudah merekam dengan aplikasi kamera biasa? Unggah apa adanya, <b>tanpa diedit</b>.</p>
           <label class="drop" id="drop"><input type="file" id="file" accept="video/*" hidden />
             <b>Seret file video ke sini</b><span class="muted small">atau klik untuk memilih file (.mp4 / .mov)</span></label>
           <div id="prog" hidden><div class="row between small"><span id="pname"></span><span id="ppct">0%</span></div><div class="bar"><i id="pbar"></i></div></div>
-          ${cur ? `<p class="small">Rekaman sekarang: <code>${esc(cur.split("/").pop())}</code>. Mengunggah file baru akan menggantikannya.</p>` : ""}
+          ${cur ? `<p class="small">Rekaman sekarang: <code>${esc(cur.split("/").pop())}</code>. Rekaman/unggahan baru akan menggantikannya.</p>` : ""}
         </div>
       </div>
       <aside class="stack">
-        <div class="card stack">
-          <h3>Saat merekam</h3>
-          <a class="btn accent" href="#/tp/${K.slug}">📜 Buka teleprompter</a>
-          <p class="small muted">Di HP (Wi-Fi yang sama dengan laptop), buka <code>${esc(tpUrl)}</code>. IP laptop ada di Pengaturan Windows → Wi-Fi → Properti (IPv4). Kalau tidak terbuka, izinkan Docker di Windows Firewall.</p>
+        <div class="card stack small">
+          <h3>Tips saat merekam</h3>
+          <ul class="tight">
+            <li>HP tegak, kamera depan setinggi mata.</li>
+            <li>Salah ucap? Ketuk <b>↺ Ulangi kalimat</b>, lalu ucapkan kalimat itu lagi dari awal. Tidak perlu berhenti merekam: take terakhir dipakai otomatis.</li>
+            <li>Ketuk teks untuk menjeda/melanjutkan gulungan tanpa menghentikan rekaman.</li>
+            <li>Ucapkan kata yang berwarna persis: animasi menempel di situ.</li>
+          </ul>
           <a class="btn" href="#/k/${K.slug}/brief">Lihat brief rekaman</a>
-        </div>
-        <div class="card small">
-          <h3>Cara memindahkan dari HP</h3>
-          <p class="muted">Kabel USB, Google Drive, Nearby Share, atau WhatsApp Web (kirim sebagai <b>dokumen</b> supaya kualitas tidak turun).</p>
+          <a class="btn ghost" href="#/tp/${K.slug}">📜 Teleprompter saja (tanpa kamera)</a>
         </div>
       </aside>
     </div>`;
+  if ($("#ip"))
+    $("#ip").oninput = (e) => {
+      localStorage.setItem("ipLaptop", e.target.value.trim());
+      $("#purl").textContent = phoneUrl(K.slug) || "isi IP laptop dulu";
+    };
+  if ($("#cpy"))
+    $("#cpy").onclick = async () => {
+      const u = phoneUrl(K.slug);
+      if (!u) return toast("Isi IP laptop dulu");
+      try {
+        await navigator.clipboard.writeText(u);
+        toast("Tautan tersalin. Kirim ke HP.");
+      } catch {
+        prompt("Salin tautan ini:", u);
+      }
+    };
   const drop = $("#drop");
   const go = (file) => upload(file);
   $("#file").onchange = (e) => e.target.files[0] && go(e.target.files[0]);
@@ -896,13 +939,28 @@ const teleprompter = async (slug) => {
 };
 
 // ------------------------------------------------------------------ router
+let cleanup = null; // dipasang halaman yang memegang sumber daya (kamera), dilepas saat pindah halaman
+let leaveGuard = null; // kembalikan false untuk menolak pindah halaman (mis. rekaman belum diunggah)
+let skipRoute = false;
+let curHash = location.hash;
 const route = async () => {
+  if (skipRoute) return void (skipRoute = false);
+  if (leaveGuard && !leaveGuard()) {
+    skipRoute = true;
+    location.hash = curHash;
+    return;
+  }
+  leaveGuard = null;
+  cleanup?.();
+  cleanup = null;
+  curHash = location.hash;
   clearTimers();
   document.onkeydown = null;
   const [, a, slug, step] = location.hash.replace(/^#/, "").split("/");
   try {
     if (a === "k" && slug) await konten(slug, step);
     else if (a === "tp" && slug) await teleprompter(slug);
+    else if (a === "rec" && slug) await recorder(slug);
     else await home();
   } catch (e) {
     shell(`<div class="card"><h2>Ada masalah</h2><p class="muted">${esc(e.message)}</p><p style="margin-top:12px"><a class="btn" href="#/">← Kembali</a></p></div>`);

@@ -3,6 +3,8 @@
 // Tanpa dependensi tambahan: http bawaan Node + halaman statis di app/.
 import fs from "node:fs";
 import http from "node:http";
+import https from "node:https";
+import os from "node:os";
 import path from "node:path";
 import { spawn, execFile } from "node:child_process";
 import { buildBrief } from "./brief-data.mjs";
@@ -15,6 +17,43 @@ const SLUG = /^[a-z0-9][a-z0-9-]{0,60}$/;
 const STATUS = ["ide", "konsep", "siap-rekam", "produksi", "siap-render", "siap-posting", "terposting"];
 const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json", ".mp4": "video/mp4", ".mov": "video/quicktime", ".m4v": "video/mp4", ".webm": "video/webm", ".png": "image/png", ".svg": "image/svg+xml", ".ics": "text/calendar; charset=utf-8", ".csv": "text/csv; charset=utf-8", ".md": "text/markdown; charset=utf-8", ".txt": "text/plain; charset=utf-8" };
 const VIDEO = /\.(mp4|mov|m4v|webm|mkv)$/i;
+
+const HTTPS_PORT = Number(process.env.APP_HTTPS_PORT ?? 3443);
+let httpsReady = false;
+
+/** ffmpeg sistem, atau yang ikut terpasang bersama Remotion. */
+const ffmpegCmd = () => {
+  for (const d of (process.env.PATH ?? "").split(path.delimiter)) if (d && exists(path.join(d, "ffmpeg"))) return { exe: path.join(d, "ffmpeg"), env: process.env };
+  const base = path.join(root, "node_modules", "@remotion");
+  for (const d of exists(base) ? fs.readdirSync(base).filter((x) => x.startsWith("compositor-")) : []) {
+    const dir = path.join(base, d);
+    const exe = path.join(dir, process.platform === "win32" ? "ffmpeg.exe" : "ffmpeg");
+    if (exists(exe)) return { exe, env: { ...process.env, LD_LIBRARY_PATH: `${dir}:${process.env.LD_LIBRARY_PATH ?? ""}`, DYLD_LIBRARY_PATH: `${dir}:${process.env.DYLD_LIBRARY_PATH ?? ""}` } };
+  }
+  return null;
+};
+
+/**
+ * Rekaman dari browser (MediaRecorder) tidak punya indeks durasi, jadi sulit di-seek.
+ * Salin ulang tanpa encode (-c copy) supaya durasi & indeks tersedia. Gagal → pakai file aslinya.
+ */
+const remux = (src, dst) =>
+  new Promise((resolve) => {
+    const ff = ffmpegCmd();
+    if (!ff) return resolve(false);
+    const args = ["-nostdin", "-v", "error", "-y", "-fflags", "+genpts", "-i", src, "-map", "0", "-c", "copy"];
+    if (/\.mp4$/i.test(dst)) args.push("-movflags", "+faststart");
+    args.push(dst);
+    const p = spawn(ff.exe, args, { env: ff.env, stdio: ["ignore", "ignore", "pipe"] });
+    p.on("error", () => resolve(false));
+    p.on("exit", (code) => resolve(code === 0 && exists(dst) && fs.statSync(dst).size > 0));
+  });
+
+const lanIps = () =>
+  Object.values(os.networkInterfaces())
+    .flat()
+    .filter((i) => i && i.family === "IPv4" && !i.internal)
+    .map((i) => i.address);
 
 const sbFile = (slug) => path.join(root, "content", slug, "storyboard.json");
 const readSb = (slug) => JSON.parse(fs.readFileSync(sbFile(slug), "utf8"));
@@ -175,7 +214,15 @@ const handlers = async (req, res, url) => {
     return sendFile(req, res, f && exists(f) ? f : path.join(APP_DIR, "index.html"));
   }
 
-  if (parts[1] === "info") return send(res, 200, { studioPort: Number(process.env.STUDIO_PORT ?? 3123), status: STATUS });
+  if (parts[1] === "info")
+    return send(res, 200, {
+      studioPort: Number(process.env.STUDIO_PORT ?? 3123),
+      status: STATUS,
+      httpsPort: httpsReady ? HTTPS_PORT : null,
+      // Di dalam Docker IP container tidak berguna untuk HP; pengguna mengisi IP laptop sendiri.
+      ips: exists("/.dockerenv") ? [] : lanIps(),
+      hostIp: process.env.HOST_IP || null,
+    });
 
   if (parts[1] === "konten" && parts.length === 2) {
     if (m === "GET") return send(res, 200, listSlugs().filter((s) => !s.startsWith("_")).map(summary));
@@ -239,6 +286,12 @@ const handlers = async (req, res, url) => {
         ws.on("error", reject);
         req.on("aborted", () => reject(new Error("Unggah dibatalkan")));
       });
+      if (url.searchParams.get("dariBrowser") === "1") {
+        const fixed = path.join(dir, `.${name}.rapi${path.extname(name)}`);
+        if (await remux(tmp, fixed)) {
+          fs.renameSync(fixed, tmp);
+        } else if (exists(fixed)) fs.rmSync(fixed);
+      }
       fs.renameSync(tmp, path.join(dir, name));
       // Rekaman baru → analisis ulang otomatis (dijalankan oleh tools/dev.mjs).
       const sb = readSb(slug);
@@ -270,8 +323,27 @@ const handlers = async (req, res, url) => {
   send(res, 404, { error: "Tidak ditemukan" });
 };
 
+/**
+ * Sertifikat self-signed untuk HTTPS. Browser HP hanya mengizinkan kamera/mikrofon di HTTPS
+ * (atau localhost), jadi perekaman dari HP lewat Wi-Fi butuh ini. Dibuat sekali di .cert/.
+ */
+const ensureCert = () => {
+  const dir = path.join(root, ".cert");
+  const key = path.join(dir, "key.pem"), cert = path.join(dir, "cert.pem");
+  if (exists(key) && exists(cert)) return { key: fs.readFileSync(key), cert: fs.readFileSync(cert) };
+  fs.mkdirSync(dir, { recursive: true });
+  const san = ["DNS:localhost", "IP:127.0.0.1", ...lanIps().map((ip) => `IP:${ip}`), ...(process.env.HOST_IP ? [`IP:${process.env.HOST_IP}`] : [])].join(",");
+  return new Promise((resolve) =>
+    execFile(
+      "openssl",
+      ["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-sha256", "-days", "3650", "-subj", "/CN=remotion-sea", "-addext", `subjectAltName=${san}`, "-keyout", key, "-out", cert],
+      (err) => resolve(err ? null : { key: fs.readFileSync(key), cert: fs.readFileSync(cert) }),
+    ),
+  );
+};
+
 export const startApp = (port = Number(process.env.APP_PORT ?? 3124), log = console.log) => {
-  const server = http.createServer(async (req, res) => {
+  const handle = async (req, res) => {
     const url = new URL(req.url, "http://x");
     try {
       await handlers(req, res, url);
@@ -279,8 +351,20 @@ export const startApp = (port = Number(process.env.APP_PORT ?? 3124), log = cons
       if (!res.headersSent) send(res, e.status ?? 500, { error: e.message });
       else res.end();
     }
-  });
+  };
+  const server = http.createServer(handle);
   server.listen(port, "0.0.0.0", () => log(`Aplikasi produksi: http://localhost:${port}`));
+  Promise.resolve(ensureCert())
+    .then((tls) => {
+      if (!tls) return log("HTTPS tidak aktif (openssl tidak ada). Rekam kamera dari HP butuh HTTPS; dari laptop tetap bisa.");
+      const s2 = https.createServer(tls, handle);
+      s2.on("error", (e) => log(`HTTPS tidak aktif: ${e.message}`));
+      s2.listen(HTTPS_PORT, "0.0.0.0", () => {
+        httpsReady = true;
+        log(`Rekam dari HP: https://<IP-laptop>:${HTTPS_PORT} (terima peringatan sertifikat sekali)`);
+      });
+    })
+    .catch((e) => log(`HTTPS tidak aktif: ${e.message}`));
   return server;
 };
 

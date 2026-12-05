@@ -11,6 +11,7 @@ services:
     restart: unless-stopped   # hidup lagi sendiri kalau Studio berhenti
     ports:
       - "3124:3124"          # aplikasi pemandu produksi (mulai dari sini)
+      - "3443:3443"          # aplikasi lewat HTTPS: untuk merekam kamera dari HP
       - "3123:3123"          # Remotion Studio. Ganti angka kiri kalau port sudah dipakai aplikasi lain
     volumes:
       - .:/app                         # kode & konten dari laptop (edit di VS Code, Studio reload otomatis)
@@ -18,6 +19,7 @@ services:
       - hf-cache:/cache/hf             # model faster-whisper (unduh sekali)
     environment:
       - WATCHPACK_POLLING=true
+      # - HOST_IP=192.168.1.7   # opsional: IP laptop di Wi-Fi, supaya tautan rekam HP langsung jadi
 
 volumes:
   node_modules:
